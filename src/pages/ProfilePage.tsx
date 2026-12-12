@@ -5,12 +5,7 @@ import { C, btnP, btnS, cardStyle, inp } from "../styles/theme";
 import type { User } from "../types";
 import { Avatar, FormField, StarRating, Tabs } from "../components/ui";
 
-export function ProfilePage({
-  user,
-}: {
-  user: User;
-  onNavigate?: (page: string) => void;
-}) {
+export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) => void }) {
   const [profile, setProfile] = useState<User & { avgRating?: number }>(user);
   const [tab, setTab] = useState("view");
   const [editForm, setEditForm] = useState({
@@ -69,45 +64,30 @@ export function ProfilePage({
   ];
 
   return (
-    <div className="pageAnim" style={{ padding: 28, maxWidth: 720, margin: "0 auto" }}>
+    <div className="pageAnim" style={{ padding: 28, maxWidth: 740, margin: "0 auto" }}>
       <Tabs tabs={tabs} active={tab} onSelect={setTab} />
       {tab === "view" && (
         <div>
-          <div style={{ ...cardStyle(), display: "flex", gap: 24, alignItems: "flex-start", marginBottom: 20 }}>
-            <div style={{ position: "relative" }}>
-              <Avatar name={profile.name} size={72} />
-              <div
-                className="pulse"
-                style={{
-                  width: 12,
-                  height: 12,
-                  borderRadius: "50%",
-                  background: C.green,
-                  position: "absolute",
-                  bottom: 2,
-                  right: 2,
-                  border: `2px solid ${C.card}`,
-                }}
-              />
-            </div>
-            <div style={{ flex: 1 }}>
-              <h2 style={{ fontSize: 22, fontWeight: 800, color: C.tx, margin: 0 }}>{profile.name}</h2>
-              <p style={{ color: C.txS, fontSize: 14, margin: "4px 0 8px" }}>
+          <div style={{ ...cardStyle(), display: "flex", gap: 20, alignItems: "flex-start", marginBottom: 16, flexWrap: "wrap" }}>
+            <Avatar name={profile.name} size={68} />
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: 0 }}>{profile.name}</h2>
+              <p style={{ color: C.txM, fontSize: 14, margin: "4px 0 8px" }}>
                 {profile.department} · Semester {profile.semester}
               </p>
               <StarRating rating={profile.avgRating || 0} />
-              <p style={{ fontSize: 14, color: C.txM, margin: "12px 0 0", lineHeight: 1.6 }}>{profile.bio}</p>
+              <p style={{ fontSize: 14, color: C.txS, margin: "12px 0 0", lineHeight: 1.6 }}>{profile.bio}</p>
             </div>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>
+          <div className="uc-grid-3">
             {[
-              { label: "Study Partners", value: "-", icon: Users, color: C.cyan },
-              { label: "Study Groups", value: "-", icon: Layers, color: C.purple },
-              { label: "Resources Listed", value: "-", icon: Package, color: C.amber },
+              { label: "Study Partners", value: "-", icon: Users },
+              { label: "Study Groups", value: "-", icon: Layers },
+              { label: "Resources Listed", value: "-", icon: Package },
             ].map((s) => (
               <div key={s.label} style={cardStyle({ textAlign: "center", padding: 16 })}>
-                <s.icon size={22} color={s.color} style={{ marginBottom: 8 }} />
-                <p style={{ fontSize: 26, fontWeight: 800, color: C.tx, margin: 0 }}>{s.value}</p>
+                <s.icon size={20} color={C.brand} style={{ marginBottom: 8 }} />
+                <p className="tabular-nums" style={{ fontSize: 24, fontWeight: 700, color: C.tx, margin: 0 }}>{s.value}</p>
                 <p style={{ fontSize: 12, color: C.txM, margin: "4px 0 0" }}>{s.label}</p>
               </div>
             ))}
@@ -129,14 +109,14 @@ export function ProfilePage({
             />
           </FormField>
           <FormField label="Department">
-            <select style={{ ...inp, appearance: "none" }} value={editForm.dept} onChange={(e) => upd("dept", e.target.value)}>
+            <select style={inp} value={editForm.dept} onChange={(e) => upd("dept", e.target.value)}>
               {depts.map((d) => (
                 <option key={d}>{d}</option>
               ))}
             </select>
           </FormField>
           <FormField label="Current Semester">
-            <select style={{ ...inp, appearance: "none" }} value={editForm.semester} onChange={(e) => upd("semester", e.target.value)}>
+            <select style={inp} value={editForm.semester} onChange={(e) => upd("semester", e.target.value)}>
               {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                 <option key={s} value={s}>
                   Semester {s}
@@ -157,8 +137,8 @@ export function ProfilePage({
 
       {tab === "privacy" && (
         <div style={cardStyle()}>
-          <h3 style={{ fontSize: 17, fontWeight: 700, color: C.tx, margin: "0 0 6px" }}>Privacy Settings</h3>
-          <p style={{ color: C.txM, fontSize: 13, marginBottom: 24 }}>
+          <h3 style={{ fontSize: 17, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Privacy Settings</h3>
+          <p style={{ color: C.txM, fontSize: 13, marginBottom: 20 }}>
             Control what other students can see on your profile.
           </p>
           {[
@@ -188,7 +168,7 @@ export function ProfilePage({
               </div>
               <button
                 onClick={() => togglePrivacy(s.key)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: privacySettings[s.key] ? C.cyan : C.txM }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: privacySettings[s.key] ? C.brand : "#94A3B8" }}
               >
                 {privacySettings[s.key] ? <ToggleRight size={28} /> : <ToggleLeft size={28} />}
               </button>
@@ -197,7 +177,7 @@ export function ProfilePage({
           <div style={{ marginTop: 20 }}>
             <FormField label="Profile Visibility">
               <select
-                style={{ ...inp, appearance: "none", maxWidth: 200 }}
+                style={{ ...inp, maxWidth: 260 }}
                 value={String(privacySettings.profileVisibility)}
                 onChange={(e) => setPrivacySettings((p) => ({ ...p, profileVisibility: e.target.value }))}
               >
@@ -211,15 +191,15 @@ export function ProfilePage({
             </button>
           </div>
           <div style={{ marginTop: 24, paddingTop: 20, borderTop: `1px solid ${C.border}` }}>
-            <h3 style={{ fontSize: 17, fontWeight: 700, color: C.tx, margin: "0 0 6px" }}>Change Password</h3>
+            <h3 style={{ fontSize: 17, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Change Password</h3>
             <p style={{ color: C.txM, fontSize: 13, marginBottom: 16 }}>Update your account security credentials.</p>
             <FormField label="Current Password">
-              <input type="password" style={{ ...inp, maxWidth: 300 }} placeholder="Current password" />
+              <input type="password" style={{ ...inp, maxWidth: 320 }} placeholder="Current password" />
             </FormField>
             <FormField label="New Password">
-              <input type="password" style={{ ...inp, maxWidth: 300 }} placeholder="Min 8 characters" />
+              <input type="password" style={{ ...inp, maxWidth: 320 }} placeholder="Min 8 characters" />
             </FormField>
-            <button style={{ ...btnP, marginTop: 10 }} onClick={() => alert("Password updated successfully!")}>
+            <button style={{ ...btnP, marginTop: 8 }} onClick={() => alert("Password updated successfully!")}>
               <KeyRound size={15} /> Update Password
             </button>
           </div>

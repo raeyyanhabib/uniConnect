@@ -12,7 +12,7 @@ export function Avatar({ name, size = 36 }: { name?: string; size?: number }) {
         .slice(0, 2)
         .toUpperCase()
     : "?";
-  const colors = [C.cyanDk, "#5B21B6", "#065F46", "#92400E", "#1E40AF", "#831843"];
+  const colors = ["#3B5BDB", "#0F766E", "#6D28D9", "#B45309", "#1D4ED8", "#BE185D"];
   const colorIndex = name ? name.charCodeAt(0) % colors.length : 0;
   return (
     <div
@@ -25,8 +25,8 @@ export function Avatar({ name, size = 36 }: { name?: string; size?: number }) {
         alignItems: "center",
         justifyContent: "center",
         fontWeight: 700,
-        fontSize: size * 0.35,
-        color: "#fff",
+        fontSize: Math.max(11, size * 0.36),
+        color: "#FFFFFF",
         flexShrink: 0,
       }}
     >
@@ -37,42 +37,42 @@ export function Avatar({ name, size = 36 }: { name?: string; size?: number }) {
 
 export function Badge({
   label,
-  color = C.cyan,
-  bg,
+  color = "#3B5BDB",
+  bg = "#EDF2FF",
 }: {
   label: React.ReactNode;
   color?: string;
   bg?: string;
 }) {
-  const bgCol = bg || `${color}22`;
   return (
-    <span className="chip" style={{ background: bgCol, color }}>
+    <span className="chip" style={{ background: bg, color }}>
       {label}
     </span>
   );
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { color: string; label: string }> = {
-    available: { color: C.green, label: "Available" },
-    borrowed: { color: C.amber, label: "Borrowed" },
-    paused: { color: C.txM, label: "Paused" },
-    pending: { color: C.amber, label: "Pending" },
-    approved: { color: C.green, label: "Approved" },
-    rejected: { color: C.red, label: "Rejected" },
-    active: { color: C.green, label: "Active" },
-    blocked: { color: C.red, label: "Blocked" },
-    overdue: { color: C.red, label: "Overdue" },
-    returned: { color: C.green, label: "Returned" },
-    open: { color: C.cyan, label: "Open" },
-    resolved: { color: C.green, label: "Resolved" },
-    flagged: { color: C.red, label: "Flagged" },
-    investigating: { color: C.amber, label: "Investigating" },
-    public: { color: C.cyan, label: "Public" },
-    private: { color: C.purple, label: "Private" },
+  const map: Record<string, { color: string; bg: string; label: string }> = {
+    available: { color: "#059669", bg: "#ECFDF5", label: "Available" },
+    borrowed: { color: "#D97706", bg: "#FFFBEB", label: "Borrowed" },
+    paused: { color: "#475569", bg: "#F1F5F9", label: "Paused" },
+    pending: { color: "#D97706", bg: "#FFFBEB", label: "Pending" },
+    approved: { color: "#059669", bg: "#ECFDF5", label: "Approved" },
+    rejected: { color: "#DC2626", bg: "#FEF2F2", label: "Rejected" },
+    active: { color: "#059669", bg: "#ECFDF5", label: "Active" },
+    blocked: { color: "#DC2626", bg: "#FEF2F2", label: "Blocked" },
+    overdue: { color: "#DC2626", bg: "#FEF2F2", label: "Overdue" },
+    returned: { color: "#059669", bg: "#ECFDF5", label: "Returned" },
+    open: { color: "#3B5BDB", bg: "#EDF2FF", label: "Open" },
+    resolved: { color: "#059669", bg: "#ECFDF5", label: "Resolved" },
+    flagged: { color: "#DC2626", bg: "#FEF2F2", label: "Flagged" },
+    investigating: { color: "#D97706", bg: "#FFFBEB", label: "Investigating" },
+    escalated: { color: "#DC2626", bg: "#FEF2F2", label: "Escalated" },
+    public: { color: "#3B5BDB", bg: "#EDF2FF", label: "Public" },
+    private: { color: "#475569", bg: "#F1F5F9", label: "Private" },
   };
-  const info = map[status] || { color: C.txM, label: status };
-  return <Badge label={info.label} color={info.color} />;
+  const info = map[status] || { color: "#475569", bg: "#F1F5F9", label: status };
+  return <Badge label={info.label} color={info.color} bg={info.bg} />;
 }
 
 export function StarRating({ rating = 0, size = 14 }: { rating?: number; size?: number }) {
@@ -82,11 +82,13 @@ export function StarRating({ rating = 0, size = 14 }: { rating?: number; size?: 
         <Star
           key={i}
           size={size}
-          fill={i <= Math.round(rating) ? C.amber : "none"}
-          color={i <= Math.round(rating) ? C.amber : C.txM}
+          fill={i <= Math.round(rating) ? "#F59E0B" : "none"}
+          color={i <= Math.round(rating) ? "#F59E0B" : "#CBD5E1"}
         />
       ))}
-      <span style={{ color: C.txS, fontSize: 12, marginLeft: 4 }}>{rating.toFixed(1)}</span>
+      <span className="tabular-nums" style={{ color: C.txM, fontSize: 12, fontWeight: 600, marginLeft: 4 }}>
+        {rating.toFixed(1)}
+      </span>
     </div>
   );
 }
@@ -106,12 +108,14 @@ export function SectionHeader({
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "space-between",
-        marginBottom: 24,
+        gap: 16,
+        flexWrap: "wrap",
+        marginBottom: 20,
       }}
     >
       <div>
-        <h2 style={{ fontSize: 22, fontWeight: 800, color: C.tx, margin: 0 }}>{title}</h2>
-        {subtitle && <p style={{ color: C.txS, fontSize: 14, marginTop: 4 }}>{subtitle}</p>}
+        <h2 style={{ fontSize: 22, fontWeight: 700, color: C.tx, margin: 0, letterSpacing: "-0.02em" }}>{title}</h2>
+        {subtitle && <p style={{ color: C.txM, fontSize: 14, margin: "4px 0 0" }}>{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -128,42 +132,58 @@ export function Tabs({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div style={{ display: "flex", gap: 0, borderBottom: `1px solid ${C.border}`, marginBottom: 24 }}>
-      {tabs.map((t) => (
-        <button
-          key={t.id}
-          className={`tabBtn${active === t.id ? " tabActive" : ""}`}
-          onClick={() => onSelect(t.id)}
-          style={{
-            background: "none",
-            border: "none",
-            borderBottom: active === t.id ? `2px solid ${C.cyan}` : "2px solid transparent",
-            color: active === t.id ? C.cyanLt : C.txS,
-            padding: "10px 18px",
-            fontSize: 14,
-            fontWeight: 600,
-            cursor: "pointer",
-            marginBottom: -1,
-          }}
-        >
-          {t.icon && <span style={{ marginRight: 6 }}>{t.icon}</span>}
-          {t.label}
-          {t.count !== undefined && (
-            <span
-              style={{
-                marginLeft: 8,
-                background: active === t.id ? C.cyan : C.border,
-                borderRadius: 20,
-                padding: "1px 7px",
-                fontSize: 11,
-                color: active === t.id ? "#fff" : C.txS,
-              }}
-            >
-              {t.count}
-            </span>
-          )}
-        </button>
-      ))}
+    <div
+      style={{
+        display: "flex",
+        gap: 4,
+        borderBottom: `1px solid ${C.border}`,
+        marginBottom: 24,
+        overflowX: "auto",
+      }}
+    >
+      {tabs.map((t) => {
+        const isActive = active === t.id;
+        return (
+          <button
+            key={t.id}
+            className="tabBtn"
+            onClick={() => onSelect(t.id)}
+            style={{
+              background: "none",
+              border: "none",
+              borderBottom: isActive ? `2px solid ${C.brand}` : "2px solid transparent",
+              color: isActive ? C.brand : C.txM,
+              padding: "10px 16px",
+              fontSize: 13,
+              fontWeight: isActive ? 700 : 600,
+              cursor: "pointer",
+              marginBottom: -1,
+              whiteSpace: "nowrap",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
+            {t.icon}
+            {t.label}
+            {t.count !== undefined && (
+              <span
+                className="tabular-nums"
+                style={{
+                  background: isActive ? C.brandTint : "#F1F5F9",
+                  borderRadius: 6,
+                  padding: "1px 7px",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  color: isActive ? C.brand : C.txM,
+                }}
+              >
+                {t.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -172,7 +192,7 @@ export function StatCard({
   label,
   value,
   icon: Icon,
-  color = C.cyan,
+  color = "#3B5BDB",
   sub,
 }: {
   label: string;
@@ -182,36 +202,28 @@ export function StatCard({
   sub?: React.ReactNode;
 }) {
   return (
-    <div style={{ ...cardStyle(), flex: 1, minWidth: 160 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+    <div style={{ ...cardStyle({ padding: "18px 20px" }), flex: 1, minWidth: 160 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
         <div>
-          <p
-            style={{
-              color: C.txS,
-              fontSize: 12,
-              fontWeight: 600,
-              textTransform: "uppercase",
-              letterSpacing: 1,
-              margin: 0,
-            }}
-          >
-            {label}
+          <p style={{ color: C.txM, fontSize: 12, fontWeight: 600, margin: 0 }}>{label}</p>
+          <p className="tabular-nums" style={{ fontSize: 28, fontWeight: 700, color: C.tx, margin: "6px 0 0", letterSpacing: "-0.02em" }}>
+            {value}
           </p>
-          <p style={{ fontSize: 32, fontWeight: 800, color: C.tx, margin: "6px 0 0" }}>{value}</p>
           {sub && <p style={{ fontSize: 12, color: C.txM, margin: "4px 0 0" }}>{sub}</p>}
         </div>
         <div
           style={{
-            width: 44,
-            height: 44,
-            borderRadius: 12,
-            background: `${color}18`,
+            width: 38,
+            height: 38,
+            borderRadius: 8,
+            background: "#EDF2FF",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            flexShrink: 0,
           }}
         >
-          <Icon size={22} color={color} />
+          <Icon size={18} color={color} />
         </div>
       </div>
     </div>
@@ -237,18 +249,19 @@ export function Modal({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            padding: "20px 24px 0",
+            padding: "18px 24px 14px",
+            borderBottom: `1px solid ${C.border}`,
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: C.tx }}>{title}</h3>
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: C.tx }}>{title}</h3>
           <button
             onClick={onClose}
-            style={{ background: "none", border: "none", color: C.txS, cursor: "pointer", padding: 4 }}
+            style={{ background: "none", border: "none", color: C.txM, cursor: "pointer", padding: 4, borderRadius: 6 }}
           >
             <X size={18} />
           </button>
         </div>
-        <div style={{ padding: "16px 24px 24px" }}>{children}</div>
+        <div style={{ padding: "20px 24px 24px" }}>{children}</div>
       </div>
     </div>
   );
@@ -263,7 +276,7 @@ export function FormField({
 }) {
   return (
     <div style={{ marginBottom: 16 }}>
-      <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: C.txS, marginBottom: 6 }}>
+      <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: C.tx, marginBottom: 6 }}>
         {label}
       </label>
       {children}
@@ -283,10 +296,15 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div style={{ textAlign: "center", padding: "60px 20px", color: C.txM }}>
-      <Icon size={48} style={{ opacity: 0.3, marginBottom: 16 }} />
-      <p style={{ fontSize: 18, fontWeight: 700, color: C.txS, margin: 0 }}>{title}</p>
-      {subtitle && <p style={{ fontSize: 14, margin: "8px 0 20px" }}>{subtitle}</p>}
+    <div
+      style={{
+        ...cardStyle({ padding: "48px 20px", textAlign: "center" }),
+        color: C.txM,
+      }}
+    >
+      <Icon size={36} style={{ opacity: 0.45, marginBottom: 12, color: C.brand }} />
+      <p style={{ fontSize: 16, fontWeight: 700, color: C.tx, margin: 0 }}>{title}</p>
+      {subtitle && <p style={{ fontSize: 13, margin: "6px 0 18px", color: C.txM }}>{subtitle}</p>}
       {action}
     </div>
   );
@@ -301,7 +319,7 @@ export function StudentCard({
 }) {
   return (
     <div className="cardHover" style={{ ...cardStyle(), display: "flex", gap: 14, alignItems: "flex-start" }}>
-      <Avatar name={student.name} size={44} />
+      <Avatar name={student.name} size={42} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
@@ -314,17 +332,17 @@ export function StudentCard({
         >
           <div>
             <p style={{ fontWeight: 700, fontSize: 15, color: C.tx, margin: 0 }}>{student.name}</p>
-            <p style={{ fontSize: 12, color: C.txS, margin: "2px 0 0" }}>
+            <p style={{ fontSize: 12, color: C.txM, margin: "2px 0 0" }}>
               {student.department} · Sem {student.semester}
             </p>
           </div>
           <StarRating rating={student.averageRating} />
         </div>
-        <p style={{ fontSize: 13, color: C.txM, margin: "6px 0 10px", lineHeight: 1.5 }}>{student.bio}</p>
+        <p style={{ fontSize: 13, color: C.txS, margin: "8px 0 12px", lineHeight: 1.5 }}>{student.bio}</p>
         {student.mutualCourses && student.mutualCourses.length > 0 && (
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
             {student.mutualCourses.map((c) => (
-              <Badge key={c} label={c} color={C.purple} />
+              <Badge key={c} label={c} color="#3B5BDB" bg="#EDF2FF" />
             ))}
           </div>
         )}
@@ -341,25 +359,33 @@ export function ResourceCard({
   resource: Resource;
   actionEl?: React.ReactNode;
 }) {
-  const catColor: Record<string, string> = { Book: C.cyan, Equipment: C.amber, Notes: C.green };
-  const color = catColor[resource.category] || C.txS;
+  const catMap: Record<string, { color: string; bg: string }> = {
+    Book: { color: "#3B5BDB", bg: "#EDF2FF" },
+    Equipment: { color: "#D97706", bg: "#FFFBEB" },
+    Notes: { color: "#059669", bg: "#ECFDF5" },
+  };
+  const catStyle = catMap[resource.category] || { color: "#475569", bg: "#F1F5F9" };
   return (
-    <div className="cardHover" style={cardStyle()}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
-        <div style={{ flex: 1 }}>
-          <p style={{ fontWeight: 700, fontSize: 14, color: C.tx, margin: 0 }}>{resource.title}</p>
-          <p style={{ fontSize: 12, color: C.txS, margin: "4px 0" }}>
-            by {resource.ownerName || resource.owner}
-          </p>
+    <div className="cardHover" style={{ ...cardStyle(), display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+      <div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 10 }}>
+          <div style={{ flex: 1 }}>
+            <p style={{ fontWeight: 700, fontSize: 15, color: C.tx, margin: 0 }}>{resource.title}</p>
+            <p style={{ fontSize: 12, color: C.txM, margin: "4px 0 0" }}>
+              Owner: {resource.ownerName || resource.owner}
+            </p>
+          </div>
+          <StatusBadge status={resource.status} />
         </div>
-        <StatusBadge status={resource.status} />
+        <div style={{ display: "flex", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
+          <Badge label={resource.category} color={catStyle.color} bg={catStyle.bg} />
+          {resource.condition && <Badge label={resource.condition} color="#475569" bg="#F1F5F9" />}
+          {resource.maxBorrowDuration && (
+            <Badge label={`Max ${resource.maxBorrowDuration}d`} color="#475569" bg="#F1F5F9" />
+          )}
+        </div>
+        <p style={{ fontSize: 13, color: C.txS, margin: "0 0 14px", lineHeight: 1.5 }}>{resource.description}</p>
       </div>
-      <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
-        <Badge label={resource.category} color={color} />
-        {resource.condition && <Badge label={`Condition: ${resource.condition}`} color={C.txS} />}
-        {resource.maxBorrowDuration && <Badge label={`Max ${resource.maxBorrowDuration}d`} color={C.txM} />}
-      </div>
-      <p style={{ fontSize: 13, color: C.txM, margin: "0 0 12px", lineHeight: 1.5 }}>{resource.description}</p>
       {actionEl}
     </div>
   );

@@ -19,7 +19,7 @@ import {
 import { api } from "../services/api";
 import { C, btnD, btnG, btnP, btnS, cardStyle, inp } from "../styles/theme";
 import type { Resource, User } from "../types";
-import { Avatar, Badge, FormField, Modal, ResourceCard, SectionHeader, StarRating, StatusBadge, Tabs } from "../components/ui";
+import { Avatar, Badge, EmptyState, FormField, Modal, ResourceCard, SectionHeader, StarRating, StatusBadge, Tabs } from "../components/ui";
 
 interface BorrowRequestItem {
   requestId: string;
@@ -153,7 +153,7 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
   ];
 
   return (
-    <div className="pageAnim" style={{ padding: 28 }}>
+    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
       {showHandover && (
         <Modal title="Schedule Campus Handover" onClose={() => setShowHandover(false)}>
           <FormField label="Meeting Location">
@@ -187,7 +187,7 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
             <div style={{ display: "flex", gap: 8 }}>
               {[1, 2, 3, 4, 5].map((i) => (
                 <button key={i} onClick={() => setUserRating(i)} style={{ background: "none", border: "none", cursor: "pointer" }}>
-                  <Star size={28} fill={i <= userRating ? C.amber : "none"} color={i <= userRating ? C.amber : C.txM} />
+                  <Star size={28} fill={i <= userRating ? "#F59E0B" : "none"} color={i <= userRating ? "#F59E0B" : "#CBD5E1"} />
                 </button>
               ))}
             </div>
@@ -203,11 +203,11 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
 
       {showReport && (
         <Modal title="Report Overdue / Damaged Item" onClose={() => setShowReport(false)}>
-          <div style={{ padding: "12px 14px", background: `${C.red}12`, border: `1px solid ${C.red}33`, borderRadius: 8, marginBottom: 16 }}>
-            <p style={{ color: C.red, fontSize: 13, margin: 0 }}>⚠ Filing a dispute will notify the admin team and the borrower.</p>
+          <div style={{ padding: "12px 14px", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, marginBottom: 16 }}>
+            <p style={{ color: "#DC2626", fontSize: 13, margin: 0 }}>Filing a dispute will notify the admin team and the borrower.</p>
           </div>
           <FormField label="Issue Type">
-            <select style={{ ...inp, appearance: "none" }}>
+            <select style={inp}>
               <option>Item returned damaged</option>
               <option>Item not returned (overdue)</option>
               <option>Wrong item returned</option>
@@ -228,18 +228,18 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
 
       {tab === "browse" && (
         <div>
-          <div style={{ display: "flex", gap: 12, marginBottom: 20 }}>
-            <div style={{ position: "relative", flex: 1 }}>
+          <div style={{ display: "flex", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
+            <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
               <Search size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
               <input style={{ ...inp, paddingLeft: 36 }} placeholder="Search resources…" value={searchQ} onChange={(e) => setSearchQ(e.target.value)} />
             </div>
-            <select style={{ ...inp, width: 150, appearance: "none" }} value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+            <select style={{ ...inp, width: 170 }} value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
               {cats.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <div className="uc-grid-2">
             {allResources.map((r) => (
               <ResourceCard
                 key={r.resourceId}
@@ -284,10 +284,10 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                 placeholder="e.g. Introduction to Algorithms 4th ed."
               />
             </FormField>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+            <div className="uc-grid-2">
               <FormField label="Category">
                 <select
-                  style={{ ...inp, appearance: "none" }}
+                  style={inp}
                   value={newResource.category}
                   onChange={(e) => setNewResource((r) => ({ ...r, category: e.target.value }))}
                 >
@@ -298,7 +298,7 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
               </FormField>
               <FormField label="Condition">
                 <select
-                  style={{ ...inp, appearance: "none" }}
+                  style={inp}
                   value={newResource.condition}
                   onChange={(e) => setNewResource((r) => ({ ...r, condition: e.target.value }))}
                 >
@@ -327,8 +327,8 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
               />
             </FormField>
             <FormField label="Upload Image (optional)">
-              <div style={{ border: `2px dashed ${C.border}`, borderRadius: 8, padding: "24px 16px", textAlign: "center", background: C.depth, cursor: "pointer" }}>
-                <Image size={24} color={C.txM} style={{ marginBottom: 8 }} />
+              <div style={{ border: `1px dashed ${C.borderLight}`, borderRadius: 8, padding: "22px 16px", textAlign: "center", background: C.base, cursor: "pointer" }}>
+                <Image size={22} color={C.txM} style={{ marginBottom: 6 }} />
                 <p style={{ color: C.txM, fontSize: 13, margin: 0 }}>Click or drag to upload an image</p>
               </div>
             </FormField>
@@ -340,14 +340,27 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
       )}
 
       {tab === "myListings" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {myResources.map((r) => (
-            <div key={r.resourceId} style={cardStyle()}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        myResources.length === 0 ? (
+          <EmptyState icon={Plus} title="No listings yet" subtitle="Post a resource to share with classmates" />
+        ) : (
+          <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
+            {myResources.map((r, idx) => (
+              <div
+                key={r.resourceId}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "16px 20px",
+                  borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
+                  flexWrap: "wrap",
+                }}
+              >
                 <div>
                   <p style={{ fontWeight: 700, color: C.tx, margin: 0 }}>{r.title}</p>
                   <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                    <Badge label={r.category} color={C.cyan} />
+                    <Badge label={r.category} color="#3B5BDB" bg="#EDF2FF" />
                     <StatusBadge status={r.status} />
                   </div>
                 </div>
@@ -355,109 +368,146 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                   <button onClick={() => toggleStatus(r.resourceId)} style={{ ...btnS, padding: "6px 12px", fontSize: 12 }}>
                     {r.status === "paused" ? <><Play size={13} /> Resume</> : <><Pause size={13} /> Pause</>}
                   </button>
-                  <button style={{ ...btnS, padding: "6px 10px", fontSize: 12 }}>
+                  <button style={{ ...btnS, padding: "6px 10px", fontSize: 12 }} aria-label="Edit listing">
                     <Edit size={13} />
                   </button>
-                  <button onClick={() => removeResource(r.resourceId)} style={{ ...btnD, padding: "6px 10px", fontSize: 12 }}>
+                  <button onClick={() => removeResource(r.resourceId)} style={{ ...btnD, padding: "6px 10px", fontSize: 12 }} aria-label="Delete listing">
                     <Trash2 size={13} />
                   </button>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )
       )}
 
       {tab === "borrowRequests" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {borrowReqs.map((req) => (
-            <div key={req.requestId} style={cardStyle()}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        borrowReqs.length === 0 ? (
+          <EmptyState icon={Download} title="No borrow requests" subtitle="Incoming requests for your items will appear here" />
+        ) : (
+          <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
+            {borrowReqs.map((req, idx) => (
+              <div
+                key={req.requestId}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "16px 20px",
+                  borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
+                  flexWrap: "wrap",
+                }}
+              >
                 <div>
                   <p style={{ fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>{req.resource.title}</p>
-                  <p style={{ fontSize: 13, color: C.txS, margin: 0 }}>
-                    Requested by <strong>{req.requester.name}</strong> · {req.requestedDuration} days · {req.requestDate}
+                  <p style={{ fontSize: 13, color: C.txM, margin: 0 }}>
+                    Requested by <strong style={{ color: C.tx }}>{req.requester.name}</strong> · {req.requestedDuration} days · {req.requestDate}
                   </p>
                 </div>
-                <StatusBadge status={req.status} />
-              </div>
-              {req.status === "pending" && (
-                <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                  <button
-                    onClick={async () => {
-                      try {
-                        await api.put(`/api/resources/borrow-requests/${req.requestId}`, { action: "approve" });
-                        setBorrowReqs((rs) => rs.map((r) => (r.requestId === req.requestId ? { ...r, status: "approved" } : r)));
-                      } catch (err) {
-                        console.error(err);
-                      }
-                    }}
-                    style={btnG}
-                  >
-                    <Check size={14} /> Approve
-                  </button>
-                  <button
-                    onClick={async () => {
-                      try {
-                        await api.put(`/api/resources/borrow-requests/${req.requestId}`, { action: "reject" });
-                        setBorrowReqs((rs) => rs.map((r) => (r.requestId === req.requestId ? { ...r, status: "rejected" } : r)));
-                      } catch (err) {
-                        console.error(err);
-                      }
-                    }}
-                    style={btnD}
-                  >
-                    <X size={14} /> Reject
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {tab === "history" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {history.map((h) => (
-            <div key={h.transactionId} style={cardStyle()}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <div>
-                  <p style={{ fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>{h.resourceTitle}</p>
-                  <p style={{ fontSize: 13, color: C.txS, margin: "0 0 6px" }}>
-                    Borrowed by <strong>{h.borrowerName}</strong>
-                  </p>
-                  <p style={{ fontSize: 12, color: C.txM, margin: 0 }}>
-                    {h.startDate} → {h.returnDate || "Not returned"}
-                  </p>
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  <StatusBadge status={h.status} />
-                  {h.rating && (
-                    <div style={{ marginTop: 8 }}>
-                      <StarRating rating={h.rating} />
-                    </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <StatusBadge status={req.status} />
+                  {req.status === "pending" && (
+                    <>
+                      <button
+                        onClick={async () => {
+                          try {
+                            await api.put(`/api/resources/borrow-requests/${req.requestId}`, { action: "approve" });
+                            setBorrowReqs((rs) => rs.map((r) => (r.requestId === req.requestId ? { ...r, status: "approved" } : r)));
+                          } catch (err) {
+                            console.error(err);
+                          }
+                        }}
+                        style={btnG}
+                      >
+                        <Check size={14} /> Approve
+                      </button>
+                      <button
+                        onClick={async () => {
+                          try {
+                            await api.put(`/api/resources/borrow-requests/${req.requestId}`, { action: "reject" });
+                            setBorrowReqs((rs) => rs.map((r) => (r.requestId === req.requestId ? { ...r, status: "rejected" } : r)));
+                          } catch (err) {
+                            console.error(err);
+                          }
+                        }}
+                        style={btnD}
+                      >
+                        <X size={14} /> Reject
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
-              {h.status === "active" && _user?.userId === h.ownerId && (
-                <div style={{ marginTop: 12 }}>
-                  <button
-                    onClick={async () => {
-                      try {
-                        await api.put(`/api/resources/transactions/${h.transactionId}/return`, {});
-                      } catch (err) {
-                        console.error(err);
-                      }
-                    }}
-                    style={{ ...btnG, padding: "7px 14px", fontSize: 12 }}
-                  >
-                    <CheckCircle size={14} /> Mark Returned
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )
+      )}
+
+      {tab === "history" && (
+        history.length === 0 ? (
+          <EmptyState icon={Calendar} title="No lending history" subtitle="Completed and active loans will appear here" />
+        ) : (
+          <div style={cardStyle({ padding: 0, overflowX: "auto" })}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ background: C.base }}>
+                  {["Resource", "Borrower", "Dates", "Status", "Action"].map((h) => (
+                    <th
+                      key={h}
+                      style={{
+                        padding: "12px 16px",
+                        textAlign: "left",
+                        fontSize: 11,
+                        fontWeight: 700,
+                        color: C.txM,
+                        textTransform: "uppercase",
+                        letterSpacing: "0.05em",
+                      }}
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {history.map((h) => (
+                  <tr key={h.transactionId} style={{ borderTop: `1px solid ${C.border}` }}>
+                    <td style={{ padding: "14px 16px", fontWeight: 700, fontSize: 13, color: C.tx }}>{h.resourceTitle}</td>
+                    <td style={{ padding: "14px 16px", fontSize: 13, color: C.txS }}>{h.borrowerName}</td>
+                    <td className="tabular-nums" style={{ padding: "14px 16px", fontSize: 12, color: C.txM }}>
+                      {h.startDate} → {h.returnDate || "Active"}
+                    </td>
+                    <td style={{ padding: "14px 16px" }}>
+                      <StatusBadge status={h.status} />
+                      {h.rating && (
+                        <div style={{ marginTop: 6 }}>
+                          <StarRating rating={h.rating} />
+                        </div>
+                      )}
+                    </td>
+                    <td style={{ padding: "14px 16px" }}>
+                      {h.status === "active" && _user?.userId === h.ownerId && (
+                        <button
+                          onClick={async () => {
+                            try {
+                              await api.put(`/api/resources/transactions/${h.transactionId}/return`, {});
+                            } catch (err) {
+                              console.error(err);
+                            }
+                          }}
+                          style={{ ...btnG, padding: "6px 12px", fontSize: 12 }}
+                        >
+                          <CheckCircle size={14} /> Mark Returned
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
       )}
     </div>
   );

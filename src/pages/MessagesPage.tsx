@@ -132,10 +132,20 @@ export function MessagesPage() {
   };
 
   return (
-    <div className="pageAnim" style={{ height: "100%", display: "flex", overflow: "hidden" }}>
-      <div style={{ width: 280, borderRight: `1px solid ${C.border}`, background: C.depth, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <div style={{ padding: "16px 16px 12px", borderBottom: `1px solid ${C.border}` }}>
-          <h2 style={{ fontSize: 16, fontWeight: 800, color: C.tx, margin: "0 0 10px" }}>Messages</h2>
+    <div className="pageAnim uc-chat-shell" style={{ height: "100%", display: "flex", overflow: "hidden" }}>
+      <div
+        className="uc-chat-list"
+        style={{
+          width: 288,
+          borderRight: `1px solid ${C.border}`,
+          background: C.surface,
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
+      >
+        <div style={{ padding: "14px 16px", borderBottom: `1px solid ${C.border}` }}>
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: "0 0 10px" }}>Conversations</h2>
           <div style={{ position: "relative" }}>
             <Search size={14} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
             <input style={{ ...inp, fontSize: 13, padding: "8px 12px 8px 32px" }} placeholder="Search…" />
@@ -143,9 +153,9 @@ export function MessagesPage() {
         </div>
         <div style={{ flex: 1, overflowY: "auto" }}>
           {partners.filter((p) => !convos.some((c) => c.participant.name === p.name)).length > 0 && (
-            <div style={{ padding: "16px", borderBottom: `1px solid ${C.border}` }}>
-              <p style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 12, textTransform: "uppercase", letterSpacing: 0.5 }}>
-                Suggested Friends
+            <div style={{ padding: "14px 16px", borderBottom: `1px solid ${C.border}` }}>
+              <p style={{ fontSize: 11, fontWeight: 700, color: C.txM, margin: "0 0 10px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                Study Partners
               </p>
               {partners
                 .filter((p) => !convos.some((c) => c.participant.name === p.name))
@@ -161,103 +171,107 @@ export function MessagesPage() {
                       alignItems: "center",
                       gap: 10,
                       width: "100%",
-                      padding: "10px",
-                      background: newTarget?.id === p.id ? `${C.cyan}15` : "none",
+                      padding: "8px 10px",
+                      background: newTarget?.id === p.id ? C.brandTint : "transparent",
                       border: "none",
-                      borderRadius: 8,
+                      borderRadius: 6,
                       cursor: "pointer",
                       textAlign: "left",
-                      transition: "all 0.15s",
                     }}
                   >
-                    <Avatar name={p.name} size={32} />
+                    <Avatar name={p.name} size={30} />
                     <p style={{ fontSize: 13, fontWeight: 600, color: C.tx, margin: 0, flex: 1 }}>{p.name}</p>
                   </button>
                 ))}
             </div>
           )}
-          {convos.length > 0 && (
-            <p style={{ fontSize: 11, fontWeight: 700, color: C.txM, margin: "16px 16px 8px", textTransform: "uppercase", letterSpacing: 0.5 }}>
-              Recent Conversations
-            </p>
-          )}
-          {convos.map((c) => (
-            <button
-              key={c.conversationId}
-              onClick={() => {
-                setNewTarget(null);
-                setActiveConv(c.conversationId);
-              }}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                width: "100%",
-                padding: "12px 16px",
-                background: activeConv === c.conversationId ? `${C.cyan}10` : "none",
-                border: "none",
-                borderLeft: activeConv === c.conversationId ? `3px solid ${C.cyan}` : "3px solid transparent",
-                cursor: "pointer",
-                textAlign: "left",
-                transition: "all 0.15s",
-              }}
-            >
-              <div style={{ position: "relative" }}>
-                <Avatar name={c.participant.name} size={38} />
-                <div className="pulse" style={{ position: "absolute", bottom: 1, right: 1, width: 9, height: 9, borderRadius: "50%", background: C.green, border: `2px solid ${C.depth}` }} />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <p style={{ fontSize: 13, fontWeight: 700, color: C.tx, margin: 0 }}>{c.participant.name}</p>
-                  <p style={{ fontSize: 10, color: C.txM, margin: 0 }}>{c.time}</p>
+
+          {convos.map((c) => {
+            const isSelected = activeConv === c.conversationId;
+            return (
+              <button
+                key={c.conversationId}
+                onClick={() => {
+                  setNewTarget(null);
+                  setActiveConv(c.conversationId);
+                }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  width: "100%",
+                  padding: "12px 16px",
+                  background: isSelected ? C.brandTint : "transparent",
+                  border: "none",
+                  borderLeft: isSelected ? `3px solid ${C.brand}` : "3px solid transparent",
+                  borderBottom: `1px solid ${C.border}`,
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <Avatar name={c.participant.name} size={36} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <p style={{ fontSize: 13, fontWeight: 700, color: isSelected ? C.brand : C.tx, margin: 0 }}>
+                      {c.participant.name}
+                    </p>
+                    <p className="tabular-nums" style={{ fontSize: 10, color: C.txM, margin: 0 }}>
+                      {c.time}
+                    </p>
+                  </div>
+                  <p style={{ fontSize: 12, color: C.txM, margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {c.lastMsg}
+                  </p>
                 </div>
-                <p style={{ fontSize: 12, color: C.txM, margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {c.lastMsg}
-                </p>
-              </div>
-              {c.unread > 0 && (
-                <span
-                  style={{
-                    background: C.cyan,
-                    borderRadius: "50%",
-                    width: 18,
-                    height: 18,
-                    fontSize: 10,
-                    fontWeight: 700,
-                    color: "#fff",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  {c.unread}
-                </span>
-              )}
-            </button>
-          ))}
+                {c.unread > 0 && (
+                  <span
+                    className="tabular-nums"
+                    style={{
+                      background: C.accent,
+                      borderRadius: 6,
+                      padding: "1px 6px",
+                      fontSize: 10,
+                      fontWeight: 700,
+                      color: "#FFFFFF",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {c.unread}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        {(currentConvo || newTarget) && (
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.base }}>
+        {currentConvo || newTarget ? (
           <>
-            <div style={{ padding: "14px 20px", borderBottom: `1px solid ${C.border}`, background: C.depth, display: "flex", alignItems: "center", gap: 12 }}>
-              <Avatar name={currentConvo ? currentConvo.participant.name : newTarget?.name} size={36} />
+            <div style={{ padding: "12px 20px", borderBottom: `1px solid ${C.border}`, background: C.surface, display: "flex", alignItems: "center", gap: 12 }}>
+              <Avatar name={currentConvo ? currentConvo.participant.name : newTarget?.name} size={34} />
               <div>
                 <p style={{ fontSize: 14, fontWeight: 700, color: C.tx, margin: 0 }}>
                   {currentConvo ? currentConvo.participant.name : newTarget?.name}
                 </p>
-                <p style={{ fontSize: 11, color: C.green, margin: 0 }}>● Online</p>
+                <p style={{ fontSize: 11, color: "#059669", fontWeight: 600, margin: 0 }}>Online</p>
               </div>
             </div>
-            <div style={{ flex: 1, overflowY: "auto", padding: "20px 20px 10px", display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ flex: 1, overflowY: "auto", padding: "20px", display: "flex", flexDirection: "column", gap: 10 }}>
               {currentConvo?.messages?.map((m) => (
                 <div key={m.msgId} style={{ display: "flex", justifyContent: m.mine ? "flex-end" : "flex-start", alignItems: "flex-end", gap: 8 }}>
-                  {!m.mine && <Avatar name={currentConvo.participant.name} size={28} />}
-                  <div className={m.mine ? "msgBubbleMine" : "msgBubbleOther"} style={{ maxWidth: "65%", padding: "10px 14px" }}>
-                    <p style={{ fontSize: 13, color: "#fff", margin: 0, lineHeight: 1.5 }}>{m.text}</p>
-                    <p style={{ fontSize: 10, color: m.mine ? "rgba(255,255,255,0.6)" : C.txM, margin: "4px 0 0", textAlign: m.mine ? "right" : "left" }}>
+                  {!m.mine && <Avatar name={currentConvo.participant.name} size={26} />}
+                  <div className={m.mine ? "msgBubbleMine" : "msgBubbleOther"} style={{ maxWidth: "68%", padding: "10px 14px" }}>
+                    <p style={{ fontSize: 13, margin: 0, lineHeight: 1.5 }}>{m.text}</p>
+                    <p
+                      className="tabular-nums"
+                      style={{
+                        fontSize: 10,
+                        color: m.mine ? "rgba(255,255,255,0.75)" : C.txM,
+                        margin: "4px 0 0",
+                        textAlign: m.mine ? "right" : "left",
+                      }}
+                    >
                       {m.time}
                     </p>
                   </div>
@@ -265,19 +279,23 @@ export function MessagesPage() {
               ))}
               <div ref={messagesEndRef} />
             </div>
-            <div style={{ padding: "12px 20px", borderTop: `1px solid ${C.border}`, background: C.depth, display: "flex", gap: 10, alignItems: "flex-end" }}>
+            <div style={{ padding: "12px 20px", borderTop: `1px solid ${C.border}`, background: C.surface, display: "flex", gap: 10, alignItems: "center" }}>
               <input
-                style={{ ...inp, flex: 1, borderRadius: 20, padding: "10px 16px" }}
+                style={{ ...inp, flex: 1 }}
                 placeholder="Type a message…"
                 value={msgInput}
                 onChange={(e) => setMsgInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && sendMsg()}
               />
-              <button onClick={sendMsg} style={{ ...btnP, borderRadius: "50%", width: 40, height: 40, padding: 0, justifyContent: "center", flexShrink: 0 }}>
-                <Send size={16} />
+              <button onClick={sendMsg} style={{ ...btnP, padding: "10px 16px", flexShrink: 0 }} aria-label="Send message">
+                <Send size={15} />
               </button>
             </div>
           </>
+        ) : (
+          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: C.txM, fontSize: 14 }}>
+            Select a conversation or study partner to start messaging.
+          </div>
         )}
       </div>
     </div>

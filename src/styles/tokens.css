@@ -1,0 +1,47 @@
+@font-face {
+  font-family: "Raleway";
+  src: url("/fonts/Raleway-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Raleway";
+  src: url("/fonts/Raleway-Italic-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* 60% Dominant Surfaces */
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --border-subtle: #E2E8F0;
+
+  /* 30% Secondary Brand & Structure */
+  --brand-primary: #3B5BDB;
+  --brand-hover: #364FC7;
+  --brand-tint: #EDF2FF;
+
+  /* 10% High-Contrast Accent (CTAs & Alerts) */
+  --accent-cta: #F06543;
+  --accent-hover: #D94E2B;
+  --accent-tint: #FFF5F2;
+
+  /* Typography Neutrals */
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --text-on-brand: #FFFFFF;
+
+  /* Semantic Status (Lending / Lost & Found) */
+  --status-available: #10B981;
+  --status-pending: #F59E0B;
+  --status-danger: #EF4444;
+
+  /* Restrained Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}

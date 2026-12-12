@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Bell, Check, Clock, Layers, MessageSquare, Package, RefreshCw, UserPlus } from "lucide-react";
 import { api } from "../services/api";
 import { C, btnS, cardStyle } from "../styles/theme";
-import { SectionHeader } from "../components/ui";
+import { EmptyState, SectionHeader } from "../components/ui";
 
 interface NotificationItem {
   id: string;
@@ -48,17 +48,17 @@ export function NotificationsPage() {
     }
   };
 
-  const notifIcons: Record<string, { icon: React.ElementType; color: string }> = {
-    partner: { icon: UserPlus, color: C.cyan },
-    borrow: { icon: Package, color: C.green },
-    group: { icon: Layers, color: C.purple },
-    return: { icon: RefreshCw, color: C.amber },
-    message: { icon: MessageSquare, color: C.cyan },
-    reminder: { icon: Clock, color: C.red },
+  const notifIcons: Record<string, { icon: React.ElementType; color: string; bg: string }> = {
+    partner: { icon: UserPlus, color: "#3B5BDB", bg: "#EDF2FF" },
+    borrow: { icon: Package, color: "#059669", bg: "#ECFDF5" },
+    group: { icon: Layers, color: "#3B5BDB", bg: "#EDF2FF" },
+    return: { icon: RefreshCw, color: "#D97706", bg: "#FFFBEB" },
+    message: { icon: MessageSquare, color: "#3B5BDB", bg: "#EDF2FF" },
+    reminder: { icon: Clock, color: "#DC2626", bg: "#FEF2F2" },
   };
 
   return (
-    <div className="pageAnim" style={{ padding: 28, maxWidth: 680, margin: "0 auto" }}>
+    <div className="pageAnim" style={{ padding: 28, maxWidth: 720, margin: "0 auto" }}>
       <SectionHeader
         title="Notifications"
         subtitle={`${notifs.filter((n) => !n.isRead).length} unread`}
@@ -68,48 +68,55 @@ export function NotificationsPage() {
           </button>
         }
       />
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {notifs.map((n) => {
-          const info = notifIcons[n.type] || { icon: Bell, color: C.txS };
-          const Icon = info.icon;
-          return (
-            <div
-              key={n.id}
-              onClick={() => !n.isRead && markRead(n.id)}
-              style={{
-                ...cardStyle({ padding: "14px 18px", cursor: n.isRead ? "default" : "pointer" }),
-                borderLeft: `3px solid ${n.isRead ? C.border : info.color}`,
-                opacity: n.isRead ? 0.7 : 1,
-                transition: "all 0.15s",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      {notifs.length === 0 ? (
+        <EmptyState icon={Bell} title="You're all caught up" subtitle="New campus activity will show up here" />
+      ) : (
+        <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
+          {notifs.map((n, idx) => {
+            const info = notifIcons[n.type] || { icon: Bell, color: "#475569", bg: "#F1F5F9" };
+            const Icon = info.icon;
+            return (
+              <div
+                key={n.id}
+                onClick={() => !n.isRead && markRead(n.id)}
+                style={{
+                  padding: "14px 18px",
+                  cursor: n.isRead ? "default" : "pointer",
+                  background: n.isRead ? C.surface : C.brandTint,
+                  borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 14,
+                }}
+              >
                 <div
                   style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: 10,
-                    background: `${info.color}18`,
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    background: info.bg,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
                   }}
                 >
-                  <Icon size={18} color={info.color} />
+                  <Icon size={17} color={info.color} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: 13, color: n.isRead ? C.txS : C.tx, margin: 0, fontWeight: n.isRead ? 400 : 600 }}>
+                  <p style={{ fontSize: 13, color: C.tx, margin: 0, fontWeight: n.isRead ? 500 : 700 }}>
                     {n.content}
                   </p>
-                  <p style={{ fontSize: 11, color: C.txM, margin: "4px 0 0" }}>{n.time}</p>
+                  <p className="tabular-nums" style={{ fontSize: 11, color: C.txM, margin: "3px 0 0" }}>
+                    {n.time}
+                  </p>
                 </div>
-                {!n.isRead && <div style={{ width: 8, height: 8, borderRadius: "50%", background: info.color, flexShrink: 0 }} />}
+                {!n.isRead && <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.accent, flexShrink: 0 }} />}
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

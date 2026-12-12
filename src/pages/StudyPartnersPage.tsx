@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, MessageSquare, Search, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { api } from "../services/api";
-import { C, btnD, btnG, btnP, cardStyle, inp } from "../styles/theme";
+import { C, btnBrand, btnD, btnG, btnP, cardStyle, inp } from "../styles/theme";
 import type { User } from "../types";
 import { Avatar, Badge, EmptyState, SectionHeader, StarRating, StudentCard, Tabs } from "../components/ui";
 
@@ -91,13 +91,13 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
   ];
 
   return (
-    <div className="pageAnim" style={{ padding: 28 }}>
+    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
       <SectionHeader title="Study Partners" subtitle="Find and connect with students who share your courses" />
       <Tabs tabs={tabs} active={tab} onSelect={setTab} />
       {tab === "search" && (
         <div>
-          <div style={{ display: "flex", gap: 12, marginBottom: 20 }}>
-            <div style={{ position: "relative", flex: 1 }}>
+          <div style={{ display: "flex", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
+            <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
               <Search size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
               <input
                 style={{ ...inp, paddingLeft: 36 }}
@@ -106,26 +106,24 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <select style={{ ...inp, width: 180, appearance: "none" }} value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
+            <select style={{ ...inp, width: 200 }} value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
               {depts.map((d) => (
                 <option key={d}>{d}</option>
               ))}
             </select>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <div className="uc-grid-2">
             {filtered.map((student) => (
               <StudentCard
                 key={student.id}
                 student={student}
                 actionEl={
                   student.status === "blocked" ? (
-                    <Badge label="Account Blocked" color={C.red} />
+                    <Badge label="Account Blocked" color="#DC2626" bg="#FEF2F2" />
                   ) : (
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <button onClick={() => sendRequest(student.id)} style={{ ...btnP, padding: "7px 14px", fontSize: 12 }}>
-                        <UserPlus size={14} /> Send Request
-                      </button>
-                    </div>
+                    <button onClick={() => sendRequest(student.id)} style={{ ...btnP, padding: "7px 14px", fontSize: 12 }}>
+                      <UserPlus size={14} /> Send Request
+                    </button>
                   )
                 }
               />
@@ -135,16 +133,26 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
       )}
 
       {tab === "requests" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
           {incomingRequests.length === 0 ? (
             <EmptyState icon={Users} title="No pending requests" subtitle="Partner requests will appear here" />
           ) : (
-            incomingRequests.map((req) => (
-              <div key={req.id} style={{ ...cardStyle(), display: "flex", alignItems: "center", gap: 16 }}>
-                <Avatar name={req.fromName} size={46} />
-                <div style={{ flex: 1 }}>
+            incomingRequests.map((req, idx) => (
+              <div
+                key={req.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 16,
+                  padding: "16px 20px",
+                  borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
+                  flexWrap: "wrap",
+                }}
+              >
+                <Avatar name={req.fromName} size={44} />
+                <div style={{ flex: 1, minWidth: 180 }}>
                   <p style={{ fontWeight: 700, color: C.tx, margin: 0 }}>{req.fromName}</p>
-                  <p style={{ fontSize: 12, color: C.txS, margin: "2px 0 6px" }}>
+                  <p style={{ fontSize: 12, color: C.txM, margin: "2px 0 4px" }}>
                     {req.fromDept} · Sem {req.fromSemester}
                   </p>
                   <p style={{ fontSize: 12, color: C.txM, margin: 0 }}>
@@ -167,14 +175,14 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
       )}
 
       {tab === "partners" && (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div className="uc-grid-2">
           {myPartners.map((partner) => (
             <StudentCard
               key={partner.id}
               student={partner}
               actionEl={
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => onNavigate("messages")} style={{ ...btnP, padding: "7px 14px", fontSize: 12 }}>
+                  <button onClick={() => onNavigate("messages")} style={{ ...btnBrand, padding: "7px 14px", fontSize: 12 }}>
                     <MessageSquare size={14} /> Message
                   </button>
                   <button onClick={() => removePartner(partner.id)} style={{ ...btnD, padding: "7px 12px", fontSize: 12 }}>

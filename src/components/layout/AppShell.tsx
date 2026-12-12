@@ -1,4 +1,5 @@
 import type React from "react";
+import { useState } from "react";
 import {
   BarChart2,
   Bell,
@@ -8,11 +9,13 @@ import {
   Layers,
   LogOut,
   MapPin,
+  Menu,
   MessageSquare,
   Package,
   User as UserIcon,
   UserCheck,
   Users,
+  X,
 } from "lucide-react";
 import { C } from "../../styles/theme";
 import type { User } from "../../types";
@@ -32,7 +35,7 @@ interface NavGroup {
 
 const navGroups: NavGroup[] = [
   {
-    label: "Main",
+    label: "Overview",
     items: [{ id: "dashboard", label: "Dashboard", icon: Home }],
   },
   {
@@ -43,22 +46,24 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "Resources",
-    items: [{ id: "resources", label: "Resources", icon: Package }],
+    label: "Campus Exchange",
+    items: [
+      { id: "resources", label: "Resources", icon: Package },
+      { id: "lostFound", label: "Lost & Found", icon: MapPin },
+    ],
   },
   {
     label: "Connect",
     items: [
       { id: "messages", label: "Messages", icon: MessageSquare, badge: 2 },
       { id: "notifications", label: "Notifications", icon: Bell, badge: 3 },
-      { id: "lostFound", label: "Lost & Found", icon: MapPin },
     ],
   },
 ];
 
 const adminNavGroups: NavGroup[] = [
   {
-    label: "Admin Panel",
+    label: "Administration",
     items: [
       { id: "adminDashboard", label: "Dashboard", icon: BarChart2 },
       { id: "adminUsers", label: "Manage Users", icon: UserCheck },
@@ -68,67 +73,85 @@ const adminNavGroups: NavGroup[] = [
   },
 ];
 
-interface SidebarProps {
+function Sidebar({
+  currentPage,
+  onNavigate,
+  isAdmin,
+  mobileOpen,
+  onCloseMobile,
+}: {
   currentPage: string;
   onNavigate: (page: string) => void;
   isAdmin?: boolean;
-}
-
-function Sidebar({ currentPage, onNavigate, isAdmin }: SidebarProps) {
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}) {
   const groups = isAdmin ? adminNavGroups : navGroups;
+  const go = (page: string) => {
+    onNavigate(page);
+    onCloseMobile();
+  };
+
   return (
-    <div
+    <aside
+      className={`uc-sidebar${mobileOpen ? " uc-sidebar-open" : ""}`}
       style={{
-        width: 224,
-        background: C.depth,
+        background: C.surface,
         borderRight: `1px solid ${C.border}`,
         display: "flex",
         flexDirection: "column",
         height: "100%",
-        flexShrink: 0,
       }}
     >
-      <div style={{ padding: "20px 18px 16px", borderBottom: `1px solid ${C.border}` }}>
+      <div
+        style={{
+          height: 60,
+          padding: "0 18px",
+          borderBottom: `1px solid ${C.border}`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div
             style={{
               width: 32,
               height: 32,
-              borderRadius: 9,
-              background: `linear-gradient(135deg,${C.cyan},${C.purple})`,
+              borderRadius: 8,
+              background: C.brand,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <BookOpen size={16} color="#fff" />
+            <BookOpen size={16} color="#FFFFFF" />
           </div>
-          <span
-            style={{
-              fontWeight: 900,
-              fontSize: 17,
-              background: `linear-gradient(135deg,${C.cyanLt},${C.purple})`,
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-            }}
-          >
+          <span style={{ fontWeight: 800, fontSize: 17, color: C.tx, letterSpacing: "-0.02em" }}>
             UniConnect
           </span>
         </div>
+        <button
+          className="uc-mobile-menu-btn"
+          onClick={onCloseMobile}
+          style={{ background: "none", border: "none", color: C.txM, cursor: "pointer", padding: 4 }}
+        >
+          <X size={18} />
+        </button>
       </div>
 
-      <div style={{ flex: 1, overflowY: "auto", padding: "12px 10px" }}>
+      <div style={{ flex: 1, overflowY: "auto", padding: "14px 12px" }}>
         {groups.map((group) => (
           <div key={group.label} style={{ marginBottom: 20 }}>
             <p
               style={{
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 700,
                 color: C.txM,
                 textTransform: "uppercase",
-                letterSpacing: 1.2,
-                padding: "0 8px",
-                marginBottom: 6,
+                letterSpacing: "0.06em",
+                padding: "0 10px",
+                margin: "0 0 6px",
               }}
             >
               {group.label}
@@ -140,18 +163,17 @@ function Sidebar({ currentPage, onNavigate, isAdmin }: SidebarProps) {
                 <button
                   key={item.id}
                   className={`sideNavItem${active ? " sideNavActive" : ""}`}
-                  onClick={() => onNavigate(item.id)}
+                  onClick={() => go(item.id)}
                   style={{
                     display: "flex",
                     alignItems: "center",
                     gap: 10,
                     width: "100%",
-                    background: active ? "rgba(14,165,233,0.1)" : "none",
+                    background: active ? C.brandTint : "transparent",
                     border: "none",
-                    borderRight: active ? `2px solid ${C.cyan}` : "2px solid transparent",
-                    borderRadius: active ? "8px 0 0 8px" : 8,
+                    borderRadius: 6,
                     padding: "9px 10px",
-                    color: active ? C.cyanLt : C.txS,
+                    color: active ? C.brand : C.txS,
                     cursor: "pointer",
                     fontSize: 13,
                     fontWeight: active ? 700 : 500,
@@ -162,13 +184,14 @@ function Sidebar({ currentPage, onNavigate, isAdmin }: SidebarProps) {
                   <span style={{ flex: 1 }}>{item.label}</span>
                   {item.badge && (
                     <span
+                      className="tabular-nums"
                       style={{
-                        background: C.red,
-                        borderRadius: 20,
+                        background: C.accent,
+                        borderRadius: 6,
                         padding: "1px 6px",
                         fontSize: 10,
                         fontWeight: 700,
-                        color: "#fff",
+                        color: "#FFFFFF",
                       }}
                     >
                       {item.badge}
@@ -181,24 +204,24 @@ function Sidebar({ currentPage, onNavigate, isAdmin }: SidebarProps) {
         ))}
       </div>
 
-      <div style={{ padding: "12px 10px", borderTop: `1px solid ${C.border}` }}>
+      <div style={{ padding: "12px", borderTop: `1px solid ${C.border}` }}>
         {!isAdmin && (
           <button
-            className="sideNavItem"
-            onClick={() => onNavigate("profile")}
+            className={`sideNavItem${currentPage === "profile" ? " sideNavActive" : ""}`}
+            onClick={() => go("profile")}
             style={{
               display: "flex",
               alignItems: "center",
               gap: 10,
               width: "100%",
-              background: currentPage === "profile" ? "rgba(14,165,233,0.1)" : "none",
+              background: currentPage === "profile" ? C.brandTint : "transparent",
               border: "none",
-              borderRadius: 8,
+              borderRadius: 6,
               padding: "9px 10px",
-              color: C.txS,
+              color: currentPage === "profile" ? C.brand : C.txS,
               cursor: "pointer",
               fontSize: 13,
-              fontWeight: 500,
+              fontWeight: currentPage === "profile" ? 700 : 500,
               textAlign: "left",
               marginBottom: 4,
             }}
@@ -208,28 +231,27 @@ function Sidebar({ currentPage, onNavigate, isAdmin }: SidebarProps) {
         )}
         <button
           className="sideNavItem"
-          onClick={() => onNavigate("login")}
+          onClick={() => go("login")}
           style={{
             display: "flex",
             alignItems: "center",
             gap: 10,
             width: "100%",
-            background: "none",
+            background: "transparent",
             border: "none",
-            borderRadius: 8,
+            borderRadius: 6,
             padding: "9px 10px",
-            color: C.red,
+            color: "#DC2626",
             cursor: "pointer",
             fontSize: 13,
-            fontWeight: 500,
+            fontWeight: 600,
             textAlign: "left",
-            opacity: 0.8,
           }}
         >
           <LogOut size={16} /> Sign Out
         </button>
       </div>
-    </div>
+    </aside>
   );
 }
 
@@ -237,10 +259,12 @@ function TopBar({
   user,
   currentPage,
   onNavigate,
+  onOpenMobile,
 }: {
   user: User;
   currentPage: string;
   onNavigate: (page: string) => void;
+  onOpenMobile: () => void;
 }) {
   const pageLabels: Record<string, string> = {
     dashboard: "Dashboard",
@@ -257,10 +281,10 @@ function TopBar({
     adminReports: "Platform Reports",
   };
   return (
-    <div
+    <header
       style={{
-        height: 58,
-        background: C.depth,
+        height: 60,
+        background: C.surface,
         borderBottom: `1px solid ${C.border}`,
         display: "flex",
         alignItems: "center",
@@ -269,36 +293,99 @@ function TopBar({
         flexShrink: 0,
       }}
     >
-      <h2 style={{ fontSize: 16, fontWeight: 700, color: C.tx, margin: 0 }}>
-        {pageLabels[currentPage] || "UniConnect"}
-      </h2>
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <button
+          className="uc-mobile-menu-btn"
+          onClick={onOpenMobile}
+          style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 6, color: C.tx, cursor: "pointer", padding: 6 }}
+        >
+          <Menu size={18} />
+        </button>
+        <h1 style={{ fontSize: 16, fontWeight: 700, color: C.tx, margin: 0 }}>
+          {pageLabels[currentPage] || "UniConnect"}
+        </h1>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <button
           onClick={() => onNavigate("notifications")}
-          style={{ background: "none", border: "none", color: C.txS, cursor: "pointer", position: "relative", padding: 4 }}
+          style={{
+            background: C.base,
+            border: `1px solid ${C.border}`,
+            borderRadius: 6,
+            color: C.txS,
+            cursor: "pointer",
+            position: "relative",
+            padding: 7,
+            display: "flex",
+            alignItems: "center",
+          }}
+          aria-label="Notifications"
         >
-          <Bell size={20} />
-          <span style={{ position: "absolute", top: 0, right: 0, width: 8, height: 8, borderRadius: "50%", background: C.red }} />
+          <Bell size={18} />
+          <span
+            style={{
+              position: "absolute",
+              top: 4,
+              right: 4,
+              width: 7,
+              height: 7,
+              borderRadius: "50%",
+              background: C.accent,
+            }}
+          />
         </button>
+
         <button
           onClick={() => onNavigate("messages")}
-          style={{ background: "none", border: "none", color: C.txS, cursor: "pointer", position: "relative", padding: 4 }}
+          style={{
+            background: C.base,
+            border: `1px solid ${C.border}`,
+            borderRadius: 6,
+            color: C.txS,
+            cursor: "pointer",
+            position: "relative",
+            padding: 7,
+            display: "flex",
+            alignItems: "center",
+          }}
+          aria-label="Messages"
         >
-          <MessageSquare size={20} />
-          <span style={{ position: "absolute", top: 0, right: 0, width: 8, height: 8, borderRadius: "50%", background: C.cyan }} />
+          <MessageSquare size={18} />
+          <span
+            style={{
+              position: "absolute",
+              top: 4,
+              right: 4,
+              width: 7,
+              height: 7,
+              borderRadius: "50%",
+              background: C.brand,
+            }}
+          />
         </button>
+
         <button
           onClick={() => onNavigate("profile")}
-          style={{ display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", cursor: "pointer", padding: "4px 8px", borderRadius: 8 }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+            padding: "4px 6px",
+            borderRadius: 6,
+          }}
         >
-          <Avatar name={user.name} size={30} />
+          <Avatar name={user.name} size={32} />
           <div style={{ textAlign: "left" }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: C.tx, margin: 0 }}>{user.name}</p>
-            <p style={{ fontSize: 10, color: C.txM, margin: 0 }}>{user.department || user.role}</p>
+            <p style={{ fontSize: 13, fontWeight: 700, color: C.tx, margin: 0 }}>{user.name}</p>
+            <p style={{ fontSize: 11, color: C.txM, margin: 0 }}>{user.department || user.role}</p>
           </div>
         </button>
       </div>
-    </div>
+    </header>
   );
 }
 
@@ -315,12 +402,31 @@ export function AppShell({
   isAdmin?: boolean;
   children: React.ReactNode;
 }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
-    <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
-      <Sidebar currentPage={currentPage} onNavigate={onNavigate} isAdmin={isAdmin} />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <TopBar user={user} currentPage={currentPage} onNavigate={onNavigate} />
-        <div style={{ flex: 1, overflowY: "auto", background: C.base }}>{children}</div>
+    <div style={{ display: "flex", height: "100vh", overflow: "hidden", background: C.base }}>
+      {mobileOpen && (
+        <div
+          onClick={() => setMobileOpen(false)}
+          style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.35)", zIndex: 80 }}
+        />
+      )}
+      <Sidebar
+        currentPage={currentPage}
+        onNavigate={onNavigate}
+        isAdmin={isAdmin}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0 }}>
+        <TopBar
+          user={user}
+          currentPage={currentPage}
+          onNavigate={onNavigate}
+          onOpenMobile={() => setMobileOpen(true)}
+        />
+        <main style={{ flex: 1, overflowY: "auto", background: C.base }}>{children}</main>
       </div>
     </div>
   );

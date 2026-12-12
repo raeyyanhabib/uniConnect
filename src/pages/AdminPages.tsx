@@ -23,31 +23,33 @@ export function AdminDashboardPage({ onNavigate }: { onNavigate: (page: string) 
   }, []);
 
   const stats = [
-    { label: "Total Users", value: data ? data.totalUsers : "-", icon: Users, color: C.cyan, sub: `${data ? data.activeUsers : "-"} active` },
-    { label: "Active Loans", value: data ? data.activeLoans : "-", icon: Package, color: C.amber, sub: `${data ? data.overdueLoans : "-"} overdue` },
-    { label: "Study Groups", value: data ? data.totalGroups : "-", icon: Layers, color: C.purple, sub: `${data ? data.totalResources : "-"} listings` },
-    { label: "Pending Reports", value: data ? data.pendingReports : "-", icon: Flag, color: C.red, sub: `${data ? data.lostItems : "-"} lost items` },
+    { label: "Total Users", value: data ? data.totalUsers : "-", icon: Users, color: "#3B5BDB", sub: `${data ? data.activeUsers : "-"} active` },
+    { label: "Active Loans", value: data ? data.activeLoans : "-", icon: Package, color: "#D97706", sub: `${data ? data.overdueLoans : "-"} overdue` },
+    { label: "Study Groups", value: data ? data.totalGroups : "-", icon: Layers, color: "#3B5BDB", sub: `${data ? data.totalResources : "-"} listings` },
+    { label: "Pending Reports", value: data ? data.pendingReports : "-", icon: Flag, color: "#DC2626", sub: `${data ? data.lostItems : "-"} lost items` },
   ];
 
   return (
-    <div className="pageAnim" style={{ padding: 28 }}>
-      <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 900, color: C.tx, margin: 0 }}>Admin Dashboard</h1>
+    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
+      <div style={{ marginBottom: 24 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 700, color: C.tx, margin: 0 }}>Admin Dashboard</h2>
         <p style={{ color: C.txM, fontSize: 14, marginTop: 4 }}>Platform health & management overview</p>
       </div>
-      <div style={{ display: "flex", gap: 16, marginBottom: 28, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 16, marginBottom: 24, flexWrap: "wrap" }}>
         {stats.map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-        <div style={cardStyle()}>
-          <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: "0 0 16px" }}>Pending Actions</h3>
+      <div className="uc-grid-2">
+        <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
+          <div style={{ padding: "16px 20px", borderBottom: `1px solid ${C.border}` }}>
+            <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: 0 }}>Pending Actions</h3>
+          </div>
           {[
-            { label: "User reports awaiting review", count: 3, color: C.red, page: "adminReports" },
-            { label: "Flagged resource listings", count: 2, color: C.amber, page: "adminResources" },
-            { label: "Blocked user appeals", count: 1, color: C.purple, page: "adminUsers" },
-          ].map((a) => (
+            { label: "User reports awaiting review", count: 3, color: "#DC2626", bg: "#FEF2F2", page: "adminReports" },
+            { label: "Flagged resource listings", count: 2, color: "#D97706", bg: "#FFFBEB", page: "adminResources" },
+            { label: "Blocked user appeals", count: 1, color: "#3B5BDB", bg: "#EDF2FF", page: "adminUsers" },
+          ].map((a, idx) => (
             <button
               key={a.label}
               onClick={() => onNavigate(a.page)}
@@ -56,20 +58,20 @@ export function AdminDashboardPage({ onNavigate }: { onNavigate: (page: string) 
                 alignItems: "center",
                 gap: 12,
                 width: "100%",
-                padding: "11px 14px",
-                background: C.surface,
-                border: `1px solid ${C.border}`,
-                borderRadius: 8,
-                color: C.txS,
+                padding: "14px 20px",
+                background: "transparent",
+                border: "none",
+                borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
+                color: C.tx,
                 cursor: "pointer",
                 fontSize: 13,
-                marginBottom: 8,
+                fontWeight: 600,
                 textAlign: "left",
               }}
             >
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: a.color, flexShrink: 0 }} />
               <span style={{ flex: 1 }}>{a.label}</span>
-              <span style={{ background: `${a.color}22`, color: a.color, borderRadius: 20, padding: "2px 8px", fontSize: 12, fontWeight: 700 }}>
+              <span className="tabular-nums" style={{ background: a.bg, color: a.color, borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 700 }}>
                 {a.count}
               </span>
               <ChevronRight size={14} color={C.txM} />
@@ -80,17 +82,17 @@ export function AdminDashboardPage({ onNavigate }: { onNavigate: (page: string) 
         <div style={cardStyle()}>
           <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: "0 0 16px" }}>Platform Stats</h3>
           {[
-            { label: "Active Users", value: data ? `${data.activeUsers}` : "-", pct: 100, color: C.green },
-            { label: "Resource Utilization", value: data ? `${data.totalResources} listed` : "-", pct: 100, color: C.amber },
-            { label: "Group Fill Rate", value: data ? `${data.totalGroups} groups` : "-", pct: 100, color: C.purple },
+            { label: "Active Users", value: data ? `${data.activeUsers}` : "-", pct: 100, color: "#059669" },
+            { label: "Resource Utilization", value: data ? `${data.totalResources} listed` : "-", pct: 100, color: "#3B5BDB" },
+            { label: "Group Fill Rate", value: data ? `${data.totalGroups} groups` : "-", pct: 100, color: "#F06543" },
           ].map((s) => (
             <div key={s.label} style={{ marginBottom: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                <span style={{ fontSize: 13, color: C.txS }}>{s.label}</span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: C.tx }}>{s.value}</span>
+                <span style={{ fontSize: 13, color: C.txS, fontWeight: 500 }}>{s.label}</span>
+                <span className="tabular-nums" style={{ fontSize: 13, fontWeight: 700, color: C.tx }}>{s.value}</span>
               </div>
-              <div style={{ height: 6, background: C.border, borderRadius: 3 }}>
-                <div style={{ height: "100%", width: `${s.pct}%`, background: s.color, borderRadius: 3, transition: "width 1s ease" }} />
+              <div style={{ height: 6, background: "#E2E8F0", borderRadius: 3 }}>
+                <div style={{ height: "100%", width: `${s.pct}%`, background: s.color, borderRadius: 3, transition: "width 0.6s ease" }} />
               </div>
             </div>
           ))}
@@ -131,20 +133,20 @@ export function AdminUsersPage() {
   );
 
   return (
-    <div className="pageAnim" style={{ padding: 28 }}>
+    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
       <SectionHeader title="Manage Users" subtitle="Block, unblock, and monitor student accounts" />
       <div style={{ position: "relative", maxWidth: 400, marginBottom: 20 }}>
         <Search size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
         <input style={{ ...inp, paddingLeft: 34 }} placeholder="Search users…" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
+      <div style={cardStyle({ padding: 0, overflowX: "auto" })}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
-            <tr style={{ background: C.surface }}>
+            <tr style={{ background: C.base }}>
               {["User", "Department", "Status", "Joined", "Reports", "Actions"].map((h) => (
                 <th
                   key={h}
-                  style={{ padding: "12px 16px", textAlign: "left", fontSize: 11, fontWeight: 700, color: C.txM, textTransform: "uppercase", letterSpacing: 0.8 }}
+                  style={{ padding: "12px 16px", textAlign: "left", fontSize: 11, fontWeight: 700, color: C.txM, textTransform: "uppercase", letterSpacing: "0.05em" }}
                 >
                   {h}
                 </th>
@@ -152,13 +154,13 @@ export function AdminUsersPage() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((u, i) => (
-              <tr key={u.id} style={{ borderTop: `1px solid ${C.border}`, background: i % 2 === 0 ? C.card : "transparent" }}>
+            {filtered.map((u) => (
+              <tr key={u.id} style={{ borderTop: `1px solid ${C.border}` }}>
                 <td style={{ padding: "12px 16px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <Avatar name={u.name} size={32} />
                     <div>
-                      <p style={{ fontSize: 13, fontWeight: 600, color: C.tx, margin: 0 }}>{u.name}</p>
+                      <p style={{ fontSize: 13, fontWeight: 700, color: C.tx, margin: 0 }}>{u.name}</p>
                       <p style={{ fontSize: 11, color: C.txM, margin: 0 }}>{u.email}</p>
                     </div>
                   </div>
@@ -167,10 +169,10 @@ export function AdminUsersPage() {
                 <td style={{ padding: "12px 16px" }}>
                   <StatusBadge status={u.status} />
                 </td>
-                <td style={{ padding: "12px 16px", fontSize: 13, color: C.txM }}>{new Date(u.createdAt).toLocaleDateString()}</td>
-                <td style={{ padding: "12px 16px" }}>
-                  <span style={{ color: C.txM, fontSize: 13 }}>-</span>
+                <td className="tabular-nums" style={{ padding: "12px 16px", fontSize: 13, color: C.txM }}>
+                  {new Date(u.createdAt).toLocaleDateString()}
                 </td>
+                <td style={{ padding: "12px 16px", color: C.txM, fontSize: 13 }}>-</td>
                 <td style={{ padding: "12px 16px" }}>
                   <button
                     onClick={() => toggleBlock(u.id)}
@@ -214,28 +216,36 @@ export function AdminResourcesPage() {
   };
 
   return (
-    <div className="pageAnim" style={{ padding: 28 }}>
+    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
       <SectionHeader title="Resource Listings" subtitle="Moderate and manage platform resource listings" />
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        {res.map((r) => (
-          <div key={r.id} style={{ ...cardStyle(), borderLeft: `3px solid ${r.reportCount > 0 ? C.red : C.green}` }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
-                  <p style={{ fontWeight: 700, color: C.tx, margin: 0 }}>{r.title}</p>
-                  <StatusBadge status={r.status} />
-                </div>
-                <p style={{ fontSize: 13, color: C.txS, margin: 0 }}>
-                  by {r.ownerName} · {r.category}
-                </p>
-                {r.reportCount > 0 && <p style={{ fontSize: 12, color: C.red, margin: "6px 0 0" }}>⚑ Reported {r.reportCount} times</p>}
+      <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
+        {res.map((r, idx) => (
+          <div
+            key={r.id}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 12,
+              padding: "16px 20px",
+              borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
+              borderLeft: `3px solid ${r.reportCount > 0 ? "#DC2626" : "#059669"}`,
+              flexWrap: "wrap",
+            }}
+          >
+            <div>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4 }}>
+                <p style={{ fontWeight: 700, color: C.tx, margin: 0 }}>{r.title}</p>
+                <StatusBadge status={r.status} />
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={() => removeItem(r.id)} style={btnD}>
-                  <Trash2 size={14} /> Remove
-                </button>
-              </div>
+              <p style={{ fontSize: 13, color: C.txM, margin: 0 }}>
+                by {r.ownerName} · {r.category}
+              </p>
+              {r.reportCount > 0 && <p style={{ fontSize: 12, color: "#DC2626", fontWeight: 600, margin: "4px 0 0" }}>Reported {r.reportCount} times</p>}
             </div>
+            <button onClick={() => removeItem(r.id)} style={btnD}>
+              <Trash2 size={14} /> Remove
+            </button>
           </div>
         ))}
       </div>
@@ -270,25 +280,32 @@ export function AdminReportsPage() {
   };
 
   return (
-    <div className="pageAnim" style={{ padding: 28 }}>
+    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
       <SectionHeader title="Platform Reports" subtitle="Review and resolve user-submitted reports" />
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        {reports.map((r) => (
-          <div key={r.id} style={cardStyle()}>
+      <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
+        {reports.map((r, idx) => (
+          <div
+            key={r.id}
+            style={{
+              padding: "16px 20px",
+              borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
+            }}
+          >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
               <div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
-                  <Badge label={r.type} color={C.cyan} />
+                  <Badge label={r.type} color="#3B5BDB" bg="#EDF2FF" />
                   <StatusBadge status={r.status} />
                 </div>
                 <p style={{ fontWeight: 600, color: C.tx, margin: "0 0 4px" }}>{r.description}</p>
-                <p style={{ fontSize: 13, color: C.txS, margin: 0 }}>
-                  Reported: <strong>{r.reportedName}</strong> · By: {r.reporterName} · {new Date(r.createdAt).toLocaleDateString()}
+                <p style={{ fontSize: 13, color: C.txM, margin: 0 }}>
+                  Reported: <strong style={{ color: C.tx }}>{r.reportedName}</strong> · By: {r.reporterName} ·{" "}
+                  {new Date(r.createdAt).toLocaleDateString()}
                 </p>
               </div>
             </div>
             {r.status !== "resolved" && (
-              <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {r.status === "pending" && (
                   <button onClick={() => updateStatus(r.id, "investigating")} style={btnS}>
                     <Activity size={14} /> Start Investigation

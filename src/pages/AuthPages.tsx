@@ -17,7 +17,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { api, setToken } from "../services/api";
-import { C, btnP, btnS, inp } from "../styles/theme";
+import { C, btnBrand, btnP, btnS, inp } from "../styles/theme";
 import type { AuthPageProps } from "../types";
 import { FormField } from "../components/ui";
 
@@ -52,41 +52,24 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
   };
 
   return (
-    <div style={{ height: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(ellipse at 30% 40%, rgba(14,165,233,0.06) 0%, transparent 60%), radial-gradient(ellipse at 70% 70%, rgba(139,92,246,0.05) 0%, transparent 50%)",
-        }}
-      />
-      <div style={{ width: "100%", maxWidth: 420, position: "relative" }}>
-        <div style={{ textAlign: "center", marginBottom: 36 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+    <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+      <div style={{ width: "100%", maxWidth: 420 }}>
+        <div style={{ textAlign: "center", marginBottom: 28 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
             <div
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: 12,
-                background: `linear-gradient(135deg,${C.cyan},${C.purple})`,
+                width: 40,
+                height: 40,
+                borderRadius: 10,
+                background: C.brand,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <BookOpen size={24} color="#fff" />
+              <BookOpen size={20} color="#FFFFFF" />
             </div>
-            <h1
-              style={{
-                fontSize: 28,
-                fontWeight: 900,
-                margin: 0,
-                background: `linear-gradient(135deg,${C.cyanLt},${C.purple})`,
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
+            <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0, color: C.tx, letterSpacing: "-0.02em" }}>
               UniConnect
             </h1>
           </div>
@@ -94,8 +77,8 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
         </div>
 
         <div className="authCard" style={{ padding: 32 }}>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: C.tx, marginTop: 0, marginBottom: 4 }}>Welcome back</h2>
-          <p style={{ color: C.txM, fontSize: 13, marginBottom: 24 }}>Sign in with your university email</p>
+          <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Welcome back</h2>
+          <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Sign in with your university email</p>
 
           <FormField label="University Email">
             <div style={{ position: "relative" }}>
@@ -130,32 +113,32 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
 
           <button
             onClick={() => onNavigate("resetPassword")}
-            style={{ background: "none", border: "none", color: C.cyan, fontSize: 13, cursor: "pointer", padding: 0, marginBottom: 10 }}
+            style={{ background: "none", border: "none", color: C.brand, fontSize: 13, fontWeight: 600, cursor: "pointer", padding: 0, marginBottom: 14 }}
           >
             Forgot password?
           </button>
 
           {error && (
-            <div style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 8, padding: "8px 12px", marginBottom: 12, color: C.red, fontSize: 13 }}>
+            <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "#DC2626", fontSize: 13 }}>
               {error}
             </div>
           )}
 
           <button
             onClick={() => handleLogin("student")}
-            style={{ ...btnP, width: "100%", justifyContent: "center", marginBottom: 12, opacity: loading ? 0.7 : 1 }}
+            style={{ ...btnP, width: "100%", justifyContent: "center", marginBottom: 10, opacity: loading ? 0.7 : 1 }}
             disabled={loading}
           >
             {loading ? <RefreshCw size={16} className="spin" /> : <><Check size={16} /> Sign In</>}
           </button>
 
           <button onClick={() => onNavigate("adminLogin")} style={{ ...btnS, width: "100%", justifyContent: "center", fontSize: 13 }}>
-            <Shield size={14} /> Admin Portal
+            <Shield size={14} color={C.brand} /> Admin Portal
           </button>
 
-          <div style={{ borderTop: `1px solid ${C.border}`, marginTop: 24, paddingTop: 20, textAlign: "center" }}>
+          <div style={{ borderTop: `1px solid ${C.border}`, marginTop: 22, paddingTop: 18, textAlign: "center" }}>
             <span style={{ color: C.txM, fontSize: 13 }}>Don't have an account? </span>
-            <button onClick={() => onNavigate("register")} style={{ background: "none", border: "none", color: C.cyan, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+            <button onClick={() => onNavigate("register")} style={{ background: "none", border: "none", color: C.brand, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
               Register here
             </button>
           </div>
@@ -186,30 +169,20 @@ export function AdminLoginPage({ onLogin, onNavigate }: AuthPageProps) {
   };
 
   return (
-    <div style={{ height: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 30% 40%, rgba(139,92,246,0.06) 0%, transparent 60%)" }} />
-      <div style={{ width: "100%", maxWidth: 420, position: "relative" }}>
-        <div style={{ textAlign: "center", marginBottom: 36 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-            <Shield size={32} color={C.purple} />
-            <h1
-              style={{
-                fontSize: 28,
-                fontWeight: 900,
-                margin: 0,
-                background: `linear-gradient(135deg,${C.cyanLt},${C.purple})`,
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              Admin Portal
-            </h1>
+    <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+      <div style={{ width: "100%", maxWidth: 420 }}>
+        <div style={{ textAlign: "center", marginBottom: 28 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 40, height: 40, borderRadius: 10, background: C.brandTint, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Shield size={20} color={C.brand} />
+            </div>
+            <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: C.tx }}>Admin Portal</h1>
           </div>
         </div>
 
-        <div className="authCard" style={{ padding: 32, borderTop: `4px solid ${C.purple}` }}>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: C.tx, marginTop: 0, marginBottom: 4 }}>System Access</h2>
-          <p style={{ color: C.txM, fontSize: 13, marginBottom: 24 }}>Restricted to university administration</p>
+        <div className="authCard" style={{ padding: 32, borderTop: `3px solid ${C.brand}` }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>System Access</h2>
+          <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Restricted to university administration</p>
 
           <FormField label="Admin Email">
             <input style={inp} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@university.edu" />
@@ -219,19 +192,19 @@ export function AdminLoginPage({ onLogin, onNavigate }: AuthPageProps) {
           </FormField>
 
           {error && (
-            <div style={{ color: C.red, fontSize: 13, padding: "8px 12px", background: "rgba(239,68,68,0.1)", borderRadius: 8, marginBottom: 12 }}>
+            <div style={{ color: "#DC2626", fontSize: 13, padding: "8px 12px", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, marginBottom: 12 }}>
               {error}
             </div>
           )}
 
           <button
             onClick={handleLogin}
-            style={{ ...btnP, width: "100%", justifyContent: "center", background: `linear-gradient(135deg,${C.purple},${C.cyanDk})`, marginBottom: 16 }}
+            style={{ ...btnBrand, width: "100%", justifyContent: "center", marginBottom: 14 }}
             disabled={loading}
           >
             {loading ? "Authenticating..." : "Login"}
           </button>
-          <button onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.txM, fontSize: 13, cursor: "pointer", width: "100%" }}>
+          <button onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.txM, fontSize: 13, fontWeight: 600, cursor: "pointer", width: "100%" }}>
             Return to Student Portal
           </button>
         </div>
@@ -289,31 +262,28 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
   };
 
   return (
-    <div style={{ height: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, overflowY: "auto" }}>
-      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 70% 30%, rgba(139,92,246,0.06) 0%, transparent 60%)" }} />
-      <div style={{ width: "100%", maxWidth: 460, position: "relative" }}>
-        <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: `linear-gradient(135deg,${C.cyan},${C.purple})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <BookOpen size={18} color="#fff" />
+    <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, overflowY: "auto" }}>
+      <div style={{ width: "100%", maxWidth: 460 }}>
+        <div style={{ textAlign: "center", marginBottom: 24 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 8, background: C.brand, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <BookOpen size={18} color="#FFFFFF" />
             </div>
-            <h1 style={{ fontSize: 22, fontWeight: 900, margin: 0, background: `linear-gradient(135deg,${C.cyanLt},${C.purple})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              UniConnect
-            </h1>
+            <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0, color: C.tx }}>UniConnect</h1>
           </div>
         </div>
 
         <div className="authCard" style={{ padding: 32 }}>
-          <div style={{ display: "flex", gap: 8, marginBottom: 28 }}>
+          <div style={{ display: "flex", gap: 8, marginBottom: 24 }}>
             {[1, 2].map((s) => (
-              <div key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: step >= s ? C.cyan : C.border, transition: "background 0.3s" }} />
+              <div key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: step >= s ? C.brand : C.border, transition: "background 0.2s" }} />
             ))}
           </div>
 
           {step === 1 ? (
             <>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: C.tx, marginTop: 0, marginBottom: 4 }}>Create account</h2>
-              <p style={{ color: C.txM, fontSize: 13, marginBottom: 24 }}>Step 1 of 2 – Personal info</p>
+              <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Create account</h2>
+              <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Step 1 of 2 – Personal info</p>
               <FormField label="Full Name">
                 <div style={{ position: "relative" }}>
                   <UserIcon size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
@@ -338,12 +308,12 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
             </>
           ) : (
             <>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: C.tx, marginTop: 0, marginBottom: 4 }}>Academic details</h2>
-              <p style={{ color: C.txM, fontSize: 13, marginBottom: 24 }}>Step 2 of 2 – Verify your student status</p>
+              <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Academic details</h2>
+              <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Step 2 of 2 – Verify your student status</p>
               <FormField label="Department">
                 <div style={{ position: "relative" }}>
                   <Building size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
-                  <select style={{ ...inp, paddingLeft: 34, appearance: "none" }} value={form.dept} onChange={(e) => upd("dept", e.target.value)}>
+                  <select style={{ ...inp, paddingLeft: 34 }} value={form.dept} onChange={(e) => upd("dept", e.target.value)}>
                     {depts.map((d) => (
                       <option key={d}>{d}</option>
                     ))}
@@ -353,7 +323,7 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
               <FormField label="Current Semester">
                 <div style={{ position: "relative" }}>
                   <GraduationCap size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
-                  <select style={{ ...inp, paddingLeft: 34, appearance: "none" }} value={form.semester} onChange={(e) => upd("semester", e.target.value)}>
+                  <select style={{ ...inp, paddingLeft: 34 }} value={form.semester} onChange={(e) => upd("semester", e.target.value)}>
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                       <option key={s} value={s}>
                         Semester {s}
@@ -377,7 +347,7 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
                 </button>
               </div>
               {error && (
-                <div style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 8, padding: "8px 12px", marginTop: 12, color: C.red, fontSize: 13 }}>
+                <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "8px 12px", marginTop: 12, color: "#DC2626", fontSize: 13 }}>
                   {error}
                 </div>
               )}
@@ -386,7 +356,7 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
 
           <div style={{ textAlign: "center", marginTop: 20 }}>
             <span style={{ color: C.txM, fontSize: 13 }}>Already have an account? </span>
-            <button onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.cyan, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+            <button onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.brand, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
               Sign in
             </button>
           </div>
@@ -417,38 +387,39 @@ export function VerifyStudentPage({ onNavigate }: AuthPageProps) {
   };
 
   return (
-    <div style={{ height: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div style={{ width: "100%", maxWidth: 400, position: "relative" }}>
-        <div className="authCard" style={{ padding: 36, textAlign: "center" }}>
-          <div style={{ width: 64, height: 64, borderRadius: 20, background: `${C.cyan}18`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
-            <Mail size={28} color={C.cyan} />
+    <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+      <div style={{ width: "100%", maxWidth: 400 }}>
+        <div className="authCard" style={{ padding: 32, textAlign: "center" }}>
+          <div style={{ width: 56, height: 56, borderRadius: 12, background: C.brandTint, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" }}>
+            <Mail size={26} color={C.brand} />
           </div>
-          <h2 style={{ fontSize: 22, fontWeight: 800, color: C.tx, margin: "0 0 8px" }}>Verify your email</h2>
-          <p style={{ color: C.txM, fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>
-            We've sent a 6-digit code to <strong style={{ color: C.txS }}>your@university.edu</strong>. Enter it below to verify your student status.
+          <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 8px" }}>Verify your email</h2>
+          <p style={{ color: C.txM, fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
+            We've sent a 6-digit code to <strong style={{ color: C.tx }}>your@university.edu</strong>. Enter it below to verify your student status.
           </p>
-          <div style={{ display: "flex", gap: 10, justifyContent: "center", marginBottom: 24 }}>
+          <div style={{ marginBottom: 20 }}>
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
               maxLength={6}
+              className="tabular-nums"
               style={{
                 width: "100%",
-                height: 52,
+                height: 50,
                 textAlign: "center",
                 letterSpacing: 8,
                 fontSize: 22,
                 fontWeight: 700,
-                background: C.depth,
-                border: `1px solid ${C.borderLight}`,
-                borderRadius: 10,
+                background: C.base,
+                border: `1px solid ${C.border}`,
+                borderRadius: 8,
                 color: C.tx,
               }}
               placeholder="000000"
             />
           </div>
           {error && (
-            <div style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 8, padding: "8px 12px", marginBottom: 12, color: C.red, fontSize: 13 }}>
+            <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "#DC2626", fontSize: 13 }}>
               {error}
             </div>
           )}
@@ -459,7 +430,7 @@ export function VerifyStudentPage({ onNavigate }: AuthPageProps) {
           >
             {loading ? <RefreshCw size={16} className="spin" /> : <><CheckCircle size={16} /> Verify & Continue</>}
           </button>
-          <button style={{ background: "none", border: "none", color: C.txS, fontSize: 13, cursor: "pointer" }}>
+          <button style={{ background: "none", border: "none", color: C.txM, fontSize: 13, cursor: "pointer" }}>
             Didn't receive it? Resend code
           </button>
         </div>
@@ -488,25 +459,25 @@ export function ResetPasswordPage({ onNavigate }: AuthPageProps) {
   };
 
   return (
-    <div style={{ height: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+    <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <div style={{ width: "100%", maxWidth: 400 }}>
-        <div className="authCard" style={{ padding: 36 }}>
-          <div style={{ width: 52, height: 52, borderRadius: 16, background: `${C.amber}18`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-            <KeyRound size={24} color={C.amber} />
+        <div className="authCard" style={{ padding: 32 }}>
+          <div style={{ width: 48, height: 48, borderRadius: 10, background: C.accentTint, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 18 }}>
+            <KeyRound size={22} color={C.accent} />
           </div>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: C.tx, margin: "0 0 8px" }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 8px" }}>
             {sent ? "Check your email" : "Reset password"}
           </h2>
           {!sent ? (
             <>
-              <p style={{ color: C.txM, fontSize: 13, marginBottom: 24 }}>
+              <p style={{ color: C.txM, fontSize: 13, marginBottom: 22 }}>
                 Enter your university email and we'll send a reset link.
               </p>
               <FormField label="University Email">
                 <input style={inp} placeholder="you@university.edu" value={email} onChange={(e) => setEmail(e.target.value)} />
               </FormField>
               {error && (
-                <div style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 8, padding: "8px 12px", marginBottom: 12, color: C.red, fontSize: 13 }}>
+                <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "#DC2626", fontSize: 13 }}>
                   {error}
                 </div>
               )}
@@ -520,7 +491,7 @@ export function ResetPasswordPage({ onNavigate }: AuthPageProps) {
             </>
           ) : (
             <>
-              <p style={{ color: C.txM, fontSize: 13, marginBottom: 24, lineHeight: 1.6 }}>
+              <p style={{ color: C.txM, fontSize: 13, marginBottom: 22, lineHeight: 1.6 }}>
                 We've sent a password reset link to your email. Check your inbox and follow the instructions.
               </p>
               <button onClick={() => onNavigate("login")} style={{ ...btnP, width: "100%", justifyContent: "center" }}>
@@ -529,7 +500,7 @@ export function ResetPasswordPage({ onNavigate }: AuthPageProps) {
             </>
           )}
           <div style={{ textAlign: "center", marginTop: 16 }}>
-            <button onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.txS, fontSize: 13, cursor: "pointer" }}>
+            <button onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.txM, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
               ← Back to login
             </button>
           </div>
