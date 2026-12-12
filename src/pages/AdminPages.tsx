@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Activity, CheckCircle, ChevronRight, Flag, Layers, Package, Search, Trash2, UserCheck, UserX, Users } from "lucide-react";
 import { api } from "../services/api";
 import { C, btnD, btnG, btnS, cardStyle, inp } from "../styles/theme";
-import type { User } from "../types";
 import { Avatar, Badge, SectionHeader, StatCard, StatusBadge } from "../components/ui";
 
 interface AdminDashboardData {
@@ -110,7 +109,7 @@ interface AdminUserItem {
   createdAt: string;
 }
 
-export function AdminUsersPage({ user: _user }: { user?: User | null }) {
+export function AdminUsersPage() {
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [search, setSearch] = useState("");
 
@@ -198,7 +197,7 @@ interface AdminResourceItem {
   reportCount: number;
 }
 
-export function AdminResourcesPage({ user: _user }: { user?: User | null }) {
+export function AdminResourcesPage() {
   const [res, setRes] = useState<AdminResourceItem[]>([]);
 
   useEffect(() => {
@@ -254,7 +253,7 @@ interface AdminReportItem {
   createdAt: string;
 }
 
-export function AdminReportsPage({ user: _user }: { user?: User | null }) {
+export function AdminReportsPage() {
   const [reports, setReports] = useState<AdminReportItem[]>([]);
 
   useEffect(() => {

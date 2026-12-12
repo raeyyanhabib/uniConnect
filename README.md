@@ -1,73 +1,70 @@
-# React + TypeScript + Vite
+# UniConnect
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A full-stack campus collaboration platform built with React, TypeScript, Vite, Express, and Prisma.
 
-Currently, two official plugins are available:
+## Features
+- **Authentication & Verification**: Student registration, campus email validation, JWT auth, and admin portal.
+- **Study Partners & Groups**: Discover classmates, manage partner requests, create public/private study groups, and post announcements.
+- **Resource Lending**: List books/equipment/notes, submit borrow requests, track lending history, and schedule handovers.
+- **Messaging & Notifications**: Real-time polling chat with partners and activity notifications.
+- **Lost & Found + Admin Moderation**: Campus lost/found board, user/resource moderation, and PDF reporting.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project Structure
+```text
+├── public/                 # Static public assets
+├── server/
+│   ├── controllers/        # Express route handlers
+│   ├── middleware/         # Auth & caching middleware
+│   ├── prisma/             # Prisma schema & seed script
+│   ├── routes/             # API route definitions
+│   ├── services/           # Background maintenance jobs
+│   ├── tests/              # Node built-in API test suite
+│   ├── .env.example        # Server environment variable template
+│   └── index.js            # Express entrypoint (serves API + dist/)
+└── src/
+    ├── components/         # Layout shell & shared UI primitives
+    ├── data/               # Fallback mock data
+    ├── pages/              # Feature pages
+    ├── services/           # Typed API fetch wrapper
+    ├── styles/             # Theme tokens & CSS
+    ├── types/              # TypeScript interfaces
+    ├── App.tsx             # Root router & auth state
+    └── main.tsx            # React entrypoint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+1. **Install dependencies** (also runs `prisma generate`):
+   ```bash
+   npm install
+   ```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+2. **Configure environment variables**:
+   Copy `server/.env.example` to `server/.env` and set your `JWT_SECRET` and `DATABASE_URL`.
+
+3. **Initialize & seed the database**:
+   ```bash
+   npm run db:push
+   npm run seed
+   ```
+
+4. **Run in development** (client on `:5173`, API on `:3001`):
+   ```bash
+   npm run dev
+   ```
+
+## Production Deployment
+
+1. Build the Prisma client and Vite frontend bundle (`dist/`):
+   ```bash
+   npm run build
+   ```
+2. Start the Express server (serves both `/api/*` and the built frontend):
+   ```bash
+   npm start
+   ```
+
+## Verification Scripts
+- `npm run typecheck` — TypeScript check (`tsc --noEmit`)
+- `npm run lint` — ESLint check
+- `npm test` — Backend API integration tests

@@ -57,11 +57,8 @@ export function StudyGroupsPage() {
   }, [tab]);
 
   useEffect(() => {
-    if (selectedGroup) {
-      api.get(`/api/groups/${selectedGroup}`).then(setDetailedGroup).catch(console.error);
-    } else {
-      setDetailedGroup(null);
-    }
+    if (!selectedGroup) return;
+    api.get(`/api/groups/${selectedGroup}`).then(setDetailedGroup).catch(console.error);
   }, [selectedGroup]);
 
   const handleJoin = async (id: string) => {
@@ -130,7 +127,7 @@ export function StudyGroupsPage() {
   ];
 
   if (selectedGroup) {
-    const grp = detailedGroup;
+    const grp = detailedGroup?.id === selectedGroup ? detailedGroup : null;
     if (!grp) return <div style={{ padding: 28 }}>Loading group details...</div>;
     return (
       <div className="pageAnim" style={{ padding: 28, maxWidth: 800, margin: "0 auto" }}>

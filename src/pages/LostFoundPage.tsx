@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Check, Flag, Image, MapPin, MessageSquare, Plus } from "lucide-react";
 import { api } from "../services/api";
 import { C, btnG, btnP, btnS, cardStyle, inp } from "../styles/theme";
-import type { User } from "../types";
 import { Badge, FormField, Modal, SectionHeader, StatusBadge } from "../components/ui";
 
 interface LostFoundItem {
@@ -15,7 +14,7 @@ interface LostFoundItem {
   reporter: string;
 }
 
-export function LostFoundPage({ user: _user }: { user?: User | null }) {
+export function LostFoundPage() {
   const [items, setItems] = useState<LostFoundItem[]>([]);
   const [filter, setFilter] = useState("All");
   const [showReport, setShowReport] = useState(false);

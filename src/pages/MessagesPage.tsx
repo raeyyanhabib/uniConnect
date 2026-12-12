@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Search, Send } from "lucide-react";
 import { api } from "../services/api";
 import { C, btnP, inp } from "../styles/theme";
-import type { User } from "../types";
 import { Avatar } from "../components/ui";
 
 interface ChatMessage {
@@ -26,7 +25,7 @@ interface PartnerRef {
   name: string;
 }
 
-export function MessagesPage({ user: _user }: { user?: User | null }) {
+export function MessagesPage() {
   const [activeConv, setActiveConv] = useState<string | null>(null);
   const [msgInput, setMsgInput] = useState("");
   const [convos, setConvos] = useState<Conversation[]>([]);

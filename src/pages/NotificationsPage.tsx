@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Bell, Check, Clock, Layers, MessageSquare, Package, RefreshCw, UserPlus } from "lucide-react";
 import { api } from "../services/api";
 import { C, btnS, cardStyle } from "../styles/theme";
-import type { User } from "../types";
 import { SectionHeader } from "../components/ui";
 
 interface NotificationItem {
@@ -14,7 +13,7 @@ interface NotificationItem {
   isRead: boolean;
 }
 
-export function NotificationsPage({ user: _user }: { user?: User | null }) {
+export function NotificationsPage() {
   const [notifs, setNotifs] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
