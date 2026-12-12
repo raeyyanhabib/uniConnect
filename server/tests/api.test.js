@@ -2,7 +2,8 @@ process.env.NODE_ENV = 'test';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import app from '../index.js';
+
+const { default: app } = await import('../index.js');
 
 test('UniConnect API Test Suite', async (t) => {
   let authToken = '';

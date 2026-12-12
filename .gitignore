@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local rollback / reference snapshot
+uniconnnect rollback/
+uniconnect rollback/
+.env
+server/.env
+*.db
+*.db-shm
+*.db-wal

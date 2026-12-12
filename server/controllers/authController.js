@@ -107,8 +107,9 @@ export const login = async (req, res) => {
       token,
       user: {
         id: user.id,
-        email: user.email,
+        name: user.displayName,
         displayName: user.displayName,
+        email: user.email,
         department: user.department,
         semester: user.semester,
         role: user.role
@@ -140,7 +141,12 @@ export const getMe = async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    return res.status(200).json({ user });
+    return res.status(200).json({
+      user: {
+        ...user,
+        name: user.displayName
+      }
+    });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to fetch user profile' });
   }

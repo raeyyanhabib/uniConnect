@@ -1,3 +1,7 @@
+import dotenv from 'dotenv';
+dotenv.config({ path: './server/.env' });
+dotenv.config();
+
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
@@ -48,6 +52,28 @@ async function main() {
       department: 'Administration',
       semester: 'Faculty',
       role: 'admin'
+    }
+  });
+
+  await prisma.user.create({
+    data: {
+      email: 'admin@university.edu',
+      passwordHash: await bcrypt.hash('admin123', 10),
+      displayName: 'System Admin',
+      department: 'Administration',
+      semester: 'Faculty',
+      role: 'admin'
+    }
+  });
+
+  await prisma.user.create({
+    data: {
+      email: 'alex.chen@university.edu',
+      passwordHash: await bcrypt.hash('password123', 10),
+      displayName: 'Alex Chen',
+      department: 'Computer Science',
+      semester: '6th',
+      role: 'student'
     }
   });
 

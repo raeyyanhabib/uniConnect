@@ -49,10 +49,9 @@ app.get('{*path}', (req, res, next) => {
   });
 });
 
-// Start background jobs runner
-startBackgroundJobs();
-
+// Start background jobs runner & HTTP server outside of test mode
 if (process.env.NODE_ENV !== 'test') {
+  startBackgroundJobs();
   app.listen(PORT, () => {
     console.log(`UniConnect API Server running on port ${PORT}`);
   });
