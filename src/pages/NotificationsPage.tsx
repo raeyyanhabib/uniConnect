@@ -13,27 +13,33 @@ interface NotificationItem {
   isRead: boolean;
 }
 
-export function NotificationsPage() {
+export function NotificationsPage({ onRefreshBadges }: { onRefreshBadges?: () => void }) {
   const [notifs, setNotifs] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
-    const fetchNs = async () => {
+    const fetchAndClear = async () => {
       try {
-        const res = await api.get("/api/notifications");
+        const res: NotificationItem[] = await api.get("/api/notifications");
         setNotifs(res);
+        if (res.some((n) => !n.isRead)) {
+          await api.put("/api/notifications/read-all");
+          setNotifs(res.map((n) => ({ ...n, isRead: true })));
+          onRefreshBadges?.();
+        }
       } catch (err) {
         console.error(err);
       }
     };
-    fetchNs();
-    const interval = setInterval(fetchNs, 3000);
+    fetchAndClear();
+    const interval = setInterval(fetchAndClear, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [onRefreshBadges]);
 
   const markAllRead = async () => {
     try {
       await api.put("/api/notifications/read-all");
       setNotifs((ns) => ns.map((n) => ({ ...n, isRead: true })));
+      onRefreshBadges?.();
     } catch (err) {
       console.error(err);
     }
@@ -43,6 +49,7 @@ export function NotificationsPage() {
     try {
       await api.put(`/api/notifications/${id}/read`);
       setNotifs((ns) => ns.map((x) => (x.id === id ? { ...x, isRead: true } : x)));
+      onRefreshBadges?.();
     } catch (err) {
       console.error(err);
     }

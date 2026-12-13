@@ -20,13 +20,13 @@ test('UniConnect API Test Suite', async (t) => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({
-        email: 'alice@nu.edu.pk',
-        password: 'Password123!'
+        email: 'l240690@lhr.nu.edu.pk',
+        password: '128'
       });
 
     assert.equal(res.status, 200);
     assert.ok(res.body.token);
-    assert.equal(res.body.user.email, 'alice@nu.edu.pk');
+    assert.equal(res.body.user.email, 'l240690@lhr.nu.edu.pk');
     authToken = res.body.token;
   });
 
@@ -41,7 +41,7 @@ test('UniConnect API Test Suite', async (t) => {
       .set('Authorization', `Bearer ${authToken}`);
 
     assert.equal(res.status, 200);
-    assert.equal(res.body.user.email, 'alice@nu.edu.pk');
+    assert.equal(res.body.user.email, 'l240690@lhr.nu.edu.pk');
   });
 
   await t.test('GET /api/groups should return list of study groups with cache headers', async () => {

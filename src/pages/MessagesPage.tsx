@@ -25,7 +25,7 @@ interface PartnerRef {
   name: string;
 }
 
-export function MessagesPage() {
+export function MessagesPage({ onRefreshBadges }: { onRefreshBadges?: () => void }) {
   const [activeConv, setActiveConv] = useState<string | null>(null);
   const [msgInput, setMsgInput] = useState("");
   const [convos, setConvos] = useState<Conversation[]>([]);
@@ -42,12 +42,12 @@ export function MessagesPage() {
       try {
         const res = await api.get("/api/messages");
         setConvos((cs) =>
-          res.map((c: { id: string; participantName: string; lastMessage?: string; lastMessageTime?: string; createdAt: string }) => ({
+          res.map((c: { id: string; participantName: string; lastMessage?: string; lastMessageTime?: string; unreadCount?: number; createdAt: string }) => ({
             conversationId: c.id,
             participant: { name: c.participantName },
             messages: cs.find((x) => x.conversationId === c.id)?.messages || [],
             lastMsg: c.lastMessage || "",
-            unread: 0,
+            unread: c.unreadCount || 0,
             time: new Date(c.lastMessageTime || c.createdAt).toLocaleTimeString(),
           }))
         );
@@ -73,6 +73,7 @@ export function MessagesPage() {
             c.conversationId === activeConv
               ? {
                   ...c,
+                  unread: 0,
                   messages: res.map((m: { id: string; text: string; sentAt: string; mine: number }) => ({
                     msgId: m.id,
                     text: m.text,
@@ -83,6 +84,7 @@ export function MessagesPage() {
               : c
           )
         );
+        onRefreshBadges?.();
       } catch (err) {
         console.error(err);
       }
@@ -90,7 +92,7 @@ export function MessagesPage() {
     fetchMsgs();
     const interval = setInterval(fetchMsgs, 2000);
     return () => clearInterval(interval);
-  }, [activeConv]);
+  }, [activeConv, onRefreshBadges]);
 
   const currentConvo = convos.find((c) => c.conversationId === activeConv);
 

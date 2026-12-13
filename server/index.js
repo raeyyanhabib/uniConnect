@@ -8,6 +8,10 @@ import authRoutes from './routes/authRoutes.js';
 import groupRoutes from './routes/groupRoutes.js';
 import resourceRoutes from './routes/resourceRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import messageRoutes from './routes/messageRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
+import partnerRoutes from './routes/partnerRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 import { startBackgroundJobs } from './services/backgroundJobs.js';
 
 dotenv.config({ path: './server/.env' });
@@ -24,6 +28,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/resources', resourceRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/partners', partnerRoutes);
+app.use('/api/users', userRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({

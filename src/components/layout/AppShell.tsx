@@ -55,8 +55,8 @@ const navGroups: NavGroup[] = [
   {
     label: "Connect",
     items: [
-      { id: "messages", label: "Messages", icon: MessageSquare, badge: 2 },
-      { id: "notifications", label: "Notifications", icon: Bell, badge: 3 },
+      { id: "messages", label: "Messages", icon: MessageSquare },
+      { id: "notifications", label: "Notifications", icon: Bell },
     ],
   },
 ];
@@ -79,12 +79,16 @@ function Sidebar({
   isAdmin,
   mobileOpen,
   onCloseMobile,
+  unreadMessages = 0,
+  unreadNotifications = 0,
 }: {
   currentPage: string;
   onNavigate: (page: string) => void;
   isAdmin?: boolean;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  unreadMessages?: number;
+  unreadNotifications?: number;
 }) {
   const groups = isAdmin ? adminNavGroups : navGroups;
   const go = (page: string) => {
@@ -159,6 +163,12 @@ function Sidebar({
             {group.items.map((item) => {
               const Icon = item.icon;
               const active = currentPage === item.id;
+              const badgeCount =
+                item.id === "messages"
+                  ? unreadMessages
+                  : item.id === "notifications"
+                  ? unreadNotifications
+                  : 0;
               return (
                 <button
                   key={item.id}
@@ -182,7 +192,7 @@ function Sidebar({
                 >
                   <Icon size={16} />
                   <span style={{ flex: 1 }}>{item.label}</span>
-                  {item.badge && (
+                  {badgeCount > 0 && (
                     <span
                       className="tabular-nums"
                       style={{
@@ -194,7 +204,7 @@ function Sidebar({
                         color: "#FFFFFF",
                       }}
                     >
-                      {item.badge}
+                      {badgeCount}
                     </span>
                   )}
                 </button>
@@ -260,11 +270,15 @@ function TopBar({
   currentPage,
   onNavigate,
   onOpenMobile,
+  unreadMessages = 0,
+  unreadNotifications = 0,
 }: {
   user: User;
   currentPage: string;
   onNavigate: (page: string) => void;
   onOpenMobile: () => void;
+  unreadMessages?: number;
+  unreadNotifications?: number;
 }) {
   const pageLabels: Record<string, string> = {
     dashboard: "Dashboard",
@@ -323,17 +337,19 @@ function TopBar({
           aria-label="Notifications"
         >
           <Bell size={18} />
-          <span
-            style={{
-              position: "absolute",
-              top: 4,
-              right: 4,
-              width: 7,
-              height: 7,
-              borderRadius: "50%",
-              background: C.accent,
-            }}
-          />
+          {unreadNotifications > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                top: 4,
+                right: 4,
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: C.accent,
+              }}
+            />
+          )}
         </button>
 
         <button
@@ -352,17 +368,19 @@ function TopBar({
           aria-label="Messages"
         >
           <MessageSquare size={18} />
-          <span
-            style={{
-              position: "absolute",
-              top: 4,
-              right: 4,
-              width: 7,
-              height: 7,
-              borderRadius: "50%",
-              background: C.brand,
-            }}
-          />
+          {unreadMessages > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                top: 4,
+                right: 4,
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: C.accent,
+              }}
+            />
+          )}
         </button>
 
         <button
@@ -394,12 +412,16 @@ export function AppShell({
   currentPage,
   onNavigate,
   isAdmin,
+  unreadMessages = 0,
+  unreadNotifications = 0,
   children,
 }: {
   user: User;
   currentPage: string;
   onNavigate: (page: string) => void;
   isAdmin?: boolean;
+  unreadMessages?: number;
+  unreadNotifications?: number;
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -418,6 +440,8 @@ export function AppShell({
         isAdmin={isAdmin}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
+        unreadMessages={unreadMessages}
+        unreadNotifications={unreadNotifications}
       />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0 }}>
         <TopBar
@@ -425,6 +449,8 @@ export function AppShell({
           currentPage={currentPage}
           onNavigate={onNavigate}
           onOpenMobile={() => setMobileOpen(true)}
+          unreadMessages={unreadMessages}
+          unreadNotifications={unreadNotifications}
         />
         <main style={{ flex: 1, overflowY: "auto", background: C.base }}>{children}</main>
       </div>

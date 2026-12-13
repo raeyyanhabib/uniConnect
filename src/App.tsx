@@ -1,5 +1,5 @@
 import type React from "react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "./components/layout/AppShell";
 import { adminUserData, currentUserData } from "./data/mockData";
 import { AdminDashboardPage, AdminReportsPage, AdminResourcesPage, AdminUsersPage } from "./pages/AdminPages";
@@ -12,13 +12,43 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { ResourcesPage } from "./pages/ResourcesPage";
 import { StudyGroupsPage } from "./pages/StudyGroupsPage";
 import { StudyPartnersPage } from "./pages/StudyPartnersPage";
-import { setToken } from "./services/api";
+import { api, setToken } from "./services/api";
 import type { User } from "./types";
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState("login");
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+
+  const refreshUnreadCounts = useCallback(async () => {
+    if (!currentUser || isAdmin) return;
+    try {
+      const [msgRes, notifRes] = await Promise.all([
+        api.get("/api/messages/unread-count"),
+        api.get("/api/notifications"),
+      ]);
+      setUnreadMessages(msgRes.unreadCount || 0);
+      setUnreadNotifications(Array.isArray(notifRes) ? notifRes.filter((n: { isRead: boolean }) => !n.isRead).length : 0);
+    } catch {
+      // Ignore transient polling errors
+    }
+  }, [currentUser, isAdmin]);
+
+  useEffect(() => {
+    if (!currentUser || isAdmin) return;
+    const timeout = setTimeout(() => {
+      void refreshUnreadCounts();
+    }, 0);
+    const interval = setInterval(() => {
+      void refreshUnreadCounts();
+    }, 5000);
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    };
+  }, [currentUser, isAdmin, currentPage, refreshUnreadCounts]);
 
   const handleLogin = (userData: string) => {
     try {
@@ -59,6 +89,8 @@ export default function App() {
     if (page === "login") {
       setCurrentUser(null);
       setIsAdmin(false);
+      setUnreadMessages(0);
+      setUnreadNotifications(0);
       setToken(null);
     }
     setCurrentPage(page);
@@ -81,8 +113,8 @@ export default function App() {
     studyPartners: <StudyPartnersPage onNavigate={handleNavigate} />,
     studyGroups: <StudyGroupsPage />,
     resources: <ResourcesPage />,
-    messages: <MessagesPage />,
-    notifications: <NotificationsPage />,
+    messages: <MessagesPage onRefreshBadges={refreshUnreadCounts} />,
+    notifications: <NotificationsPage onRefreshBadges={refreshUnreadCounts} />,
     lostFound: <LostFoundPage />,
     profile: <ProfilePage user={currentUser} onNavigate={handleNavigate} />,
     adminDashboard: <AdminDashboardPage onNavigate={handleNavigate} />,
@@ -92,7 +124,14 @@ export default function App() {
   };
 
   return (
-    <AppShell user={currentUser} currentPage={currentPage} onNavigate={handleNavigate} isAdmin={isAdmin}>
+    <AppShell
+      user={currentUser}
+      currentPage={currentPage}
+      onNavigate={handleNavigate}
+      isAdmin={isAdmin}
+      unreadMessages={unreadMessages}
+      unreadNotifications={unreadNotifications}
+    >
       {pageComponents[currentPage] || pageComponents["dashboard"]}
     </AppShell>
   );

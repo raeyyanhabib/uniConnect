@@ -22,8 +22,8 @@ import type { AuthPageProps } from "../types";
 import { FormField } from "../components/ui";
 
 export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
-  const [email, setEmail] = useState("alex.chen@university.edu");
-  const [password, setPassword] = useState("password123");
+  const [email, setEmail] = useState("l240690@lhr.nu.edu.pk");
+  const [password, setPassword] = useState("128");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -35,12 +35,22 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
       if (role === "admin") {
         const data = await api.post("/api/auth/login", {
           email: "admin@university.edu",
-          password: "admin123",
+          password: "128",
         });
         setToken(data.token);
         onLogin?.(JSON.stringify({ ...data.user, role: "admin" }));
       } else {
-        const data = await api.post("/api/auth/login", { email, password });
+        const trimmedEmail = email.trim().toLowerCase();
+        const emailRegex = /^([likpmf])(\d{2})(\d{4})@(lhr|isb|khi|pwr|mul|fsd)\.nu\.edu\.pk$/i;
+        const match = trimmedEmail.match(emailRegex);
+        if (!match) {
+          throw new Error("Invalid university email. Format: L241234@lhr.nu.edu.pk (campuses: L, I, K, P, M, F)");
+        }
+        const currentYear = new Date().getFullYear() % 100;
+        if (parseInt(match[2], 10) > currentYear) {
+          throw new Error(`Invalid enrollment year (${match[2]}). Cannot exceed current year (${currentYear}).`);
+        }
+        const data = await api.post("/api/auth/login", { email: trimmedEmail, password });
         setToken(data.token);
         onLogin?.(JSON.stringify(data.user));
       }
@@ -87,7 +97,7 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
                 style={{ ...inp, paddingLeft: 36 }}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@university.edu"
+                placeholder="L241234@lhr.nu.edu.pk"
               />
             </div>
           </FormField>
@@ -150,7 +160,7 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
 
 export function AdminLoginPage({ onLogin, onNavigate }: AuthPageProps) {
   const [email, setEmail] = useState("admin@university.edu");
-  const [password, setPassword] = useState("admin123");
+  const [password, setPassword] = useState("128");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -234,25 +244,38 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
     setError("");
     try {
       const { name, email, dept, semester, password } = form;
-      const emailRegex = /^([a-zA-Z])(\d{2})(\d{4})@(lhr|isb|fsd|khi|pwr)\.nu\.edu\.pk$/i;
+      const emailRegex = /^([likpmf])(\d{2})(\d{4})@(lhr|isb|khi|pwr|mul|fsd)\.nu\.edu\.pk$/i;
       const match = email.trim().match(emailRegex);
       if (!match) {
-        throw new Error("Invalid campus email. Example: l240690@lhr.nu.edu.pk");
+        throw new Error("Invalid campus email. Format: L241234@lhr.nu.edu.pk (campuses: L, I, K, P, M, F)");
       }
 
       const letter = match[1].toLowerCase();
       const year = match[2];
       const campus = match[4].toLowerCase();
-      const campusMap: Record<string, string> = { lhr: "l", isb: "i", fsd: "f", khi: "k", pwr: "p" };
+      const campusMap: Record<string, string> = { lhr: "l", isb: "i", khi: "k", pwr: "p", mul: "m", fsd: "f" };
       if (campusMap[campus] !== letter) {
-        throw new Error("Roll number character does not match campus location.");
+        throw new Error("Roll number campus initial does not match email domain.");
       }
 
-      const computedSemester = (26 - parseInt(year, 10)) * 2;
+      const currentYearTwoDigits = new Date().getFullYear() % 100;
+      const enrollYear = parseInt(year, 10);
+      if (enrollYear > currentYearTwoDigits) {
+        throw new Error(`Invalid enrollment year (${year}). Cannot exceed current year (${currentYearTwoDigits}).`);
+      }
+
+      const computedSemester = (currentYearTwoDigits - enrollYear) * 2;
       const finalSemester = computedSemester > 0 ? computedSemester : parseInt(semester, 10);
 
-      const data = await api.post("/api/auth/register", { name, email, department: dept, semester: finalSemester, password });
-      localStorage.setItem("uc_pending_user_id", data.userId);
+      const data = await api.post("/api/auth/register", {
+        name,
+        displayName: name,
+        email: email.trim().toLowerCase(),
+        department: dept,
+        semester: String(finalSemester),
+        password,
+      });
+      localStorage.setItem("uc_pending_user_id", data.userId || data.user?.id || "");
       onNavigate("verifyStudent");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Registration failed");
@@ -293,7 +316,7 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
               <FormField label="University Email">
                 <div style={{ position: "relative" }}>
                   <Mail size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
-                  <input style={{ ...inp, paddingLeft: 34 }} value={form.email} onChange={(e) => upd("email", e.target.value)} placeholder="yourname@university.edu" />
+                  <input style={{ ...inp, paddingLeft: 34 }} value={form.email} onChange={(e) => upd("email", e.target.value)} placeholder="L241234@lhr.nu.edu.pk" />
                 </div>
               </FormField>
               <FormField label="Password">
@@ -395,7 +418,7 @@ export function VerifyStudentPage({ onNavigate }: AuthPageProps) {
           </div>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 8px" }}>Verify your email</h2>
           <p style={{ color: C.txM, fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
-            We've sent a 6-digit code to <strong style={{ color: C.tx }}>your@university.edu</strong>. Enter it below to verify your student status.
+            We've sent a 6-digit code to <strong style={{ color: C.tx }}>L241234@lhr.nu.edu.pk</strong>. Enter it below to verify your student status.
           </p>
           <div style={{ marginBottom: 20 }}>
             <input
@@ -474,7 +497,7 @@ export function ResetPasswordPage({ onNavigate }: AuthPageProps) {
                 Enter your university email and we'll send a reset link.
               </p>
               <FormField label="University Email">
-                <input style={inp} placeholder="you@university.edu" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input style={inp} placeholder="L241234@lhr.nu.edu.pk" value={email} onChange={(e) => setEmail(e.target.value)} />
               </FormField>
               {error && (
                 <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "#DC2626", fontSize: 13 }}>

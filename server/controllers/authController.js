@@ -5,12 +5,42 @@ import { z } from 'zod';
 
 const prisma = new PrismaClient();
 
+const CAMPUS_MAP = {
+  l: 'lhr',
+  i: 'isb',
+  k: 'khi',
+  p: 'pwr',
+  m: 'mul',
+  f: 'fsd'
+};
+
+const CAMPUS_EMAIL_REGEX = /^([likpmf])(\d{2})(\d{4})@(lhr|isb|khi|pwr|mul|fsd)\.nu\.edu\.pk$/i;
+
+export function validateCampusEmail(email) {
+  const normalized = email.trim().toLowerCase();
+  const match = normalized.match(CAMPUS_EMAIL_REGEX);
+  if (!match) {
+    return { valid: false, error: 'Invalid university email. Expected format: L241234@lhr.nu.edu.pk (campuses: L, I, K, P, M, F)' };
+  }
+  const [, letter, yearStr, , domain] = match;
+  if (CAMPUS_MAP[letter.toLowerCase()] !== domain) {
+    return { valid: false, error: 'Campus initial does not match email domain.' };
+  }
+  const currentYearTwoDigits = new Date().getFullYear() % 100;
+  const enrollYear = parseInt(yearStr, 10);
+  if (enrollYear > currentYearTwoDigits) {
+    return { valid: false, error: `Invalid enrollment year (${yearStr}). Cannot exceed current year (${currentYearTwoDigits}).` };
+  }
+  return { valid: true, email: normalized };
+}
+
 const registerSchema = z.object({
   email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-  displayName: z.string().min(2, 'Name must be at least 2 characters'),
+  password: z.string().min(3, 'Password must be at least 3 characters'),
+  displayName: z.string().min(2, 'Name must be at least 2 characters').optional(),
+  name: z.string().min(2, 'Name must be at least 2 characters').optional(),
   department: z.string().optional(),
-  semester: z.string().optional()
+  semester: z.union([z.string(), z.number()]).optional()
 });
 
 const loginSchema = z.object({
@@ -28,10 +58,19 @@ export const register = async (req, res) => {
       });
     }
 
-    const { email, password, displayName, department, semester } = parseResult.data;
+    const { email, password, displayName, name, department, semester } = parseResult.data;
+    const resolvedName = (displayName || name || '').trim();
+    if (resolvedName.length < 2) {
+      return res.status(400).json({ error: 'Name must be at least 2 characters' });
+    }
+
+    const emailCheck = validateCampusEmail(email);
+    if (!emailCheck.valid) {
+      return res.status(400).json({ error: emailCheck.error });
+    }
 
     // Check existing user
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.user.findUnique({ where: { email: emailCheck.email } });
     if (existing) {
       return res.status(400).json({ error: 'User already exists with this email' });
     }
@@ -39,11 +78,11 @@ export const register = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
       data: {
-        email,
+        email: emailCheck.email,
         passwordHash,
-        displayName,
+        displayName: resolvedName,
         department: department || 'Computer Science',
-        semester: semester || '6th',
+        semester: semester ? String(semester) : '4th',
         isVerified: true
       }
     });
@@ -84,7 +123,7 @@ export const login = async (req, res) => {
     }
 
     const { email, password } = parseResult.data;
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
