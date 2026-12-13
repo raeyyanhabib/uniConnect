@@ -88,7 +88,7 @@ export function DashboardPage({
                     textAlign: "left",
                     transition: "background-color 0.15s ease",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "#EDF2FF")}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--brand-tint)")}
                   onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                 >
                   <div

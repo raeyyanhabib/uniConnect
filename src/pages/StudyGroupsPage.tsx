@@ -143,12 +143,12 @@ export function StudyGroupsPage() {
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <StatusBadge status={grp.visibility || "public"} />
-              {grp.isCreator === 1 && <Badge label="Creator" color="#D97706" bg="#FFFBEB" />}
+              {grp.isCreator === 1 && <Badge label="Creator" color="var(--warning-text)" bg="var(--warning-bg)" />}
             </div>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <Badge label={grp.courseCode || "General"} color="#3B5BDB" bg="#EDF2FF" />
-            <Badge label={`${grp.memberCount}/${grp.maxMembers} members`} color="#475569" bg="#F1F5F9" />
+            <Badge label={grp.courseCode || "General"} color="var(--brand-primary)" bg="var(--brand-tint)" />
+            <Badge label={`${grp.memberCount}/${grp.maxMembers} members`} color="var(--neutral-text)" bg="var(--neutral-bg)" />
           </div>
         </div>
 
@@ -174,7 +174,7 @@ export function StudyGroupsPage() {
                   <p style={{ fontSize: 13, fontWeight: 600, color: C.tx, margin: 0 }}>{m.name}</p>
                   <p style={{ fontSize: 11, color: C.txM, margin: 0 }}>{m.department}</p>
                 </div>
-                {m.id === currentUserData.userId && <Badge label="You" color="#3B5BDB" bg="#EDF2FF" />}
+                {m.id === currentUserData.userId && <Badge label="You" color="var(--brand-primary)" bg="var(--brand-tint)" />}
                 {grp.isCreator === 1 && m.id !== currentUserData.userId && (
                   <button
                     onClick={() => removeMember(m.id)}
@@ -255,9 +255,9 @@ export function StudyGroupsPage() {
                 </div>
                 <p style={{ fontSize: 13, color: C.txS, margin: "0 0 12px", lineHeight: 1.5 }}>{g.description}</p>
                 <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-                  <Badge label={g.courseCode || "General"} color="#3B5BDB" bg="#EDF2FF" />
-                  <Badge label={`${g.memberCount}/${g.maxMembers}`} color="#475569" bg="#F1F5F9" />
-                  {g.isCreator === 1 && <Badge label="Creator" color="#D97706" bg="#FFFBEB" />}
+                  <Badge label={g.courseCode || "General"} color="var(--brand-primary)" bg="var(--brand-tint)" />
+                  <Badge label={`${g.memberCount}/${g.maxMembers}`} color="var(--neutral-text)" bg="var(--neutral-bg)" />
+                  {g.isCreator === 1 && <Badge label="Creator" color="var(--warning-text)" bg="var(--warning-bg)" />}
                 </div>
                 <button onClick={() => setSelectedGroup(g.id)} style={{ ...btnS, padding: "7px 14px", fontSize: 12 }}>
                   <Eye size={14} /> View Group
@@ -277,11 +277,11 @@ export function StudyGroupsPage() {
               </div>
               <p style={{ fontSize: 13, color: C.txS, margin: "0 0 12px", lineHeight: 1.5 }}>{g.description}</p>
               <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-                <Badge label={g.courseCode || "General"} color="#3B5BDB" bg="#EDF2FF" />
-                <Badge label={`${g.memberCount}/${g.maxMembers} members`} color="#475569" bg="#F1F5F9" />
+                <Badge label={g.courseCode || "General"} color="var(--brand-primary)" bg="var(--brand-tint)" />
+                <Badge label={`${g.memberCount}/${g.maxMembers} members`} color="var(--neutral-text)" bg="var(--neutral-bg)" />
               </div>
               {g.isMember === 1 ? (
-                <Badge label="Joined" color="#059669" bg="#ECFDF5" />
+                <Badge label="Joined" color="var(--success-text)" bg="var(--success-bg)" />
               ) : g.visibility === "private" ? (
                 <button style={{ ...btnS, padding: "7px 14px", fontSize: 12 }}>
                   <Lock size={14} /> Request to Join

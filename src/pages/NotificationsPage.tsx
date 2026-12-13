@@ -56,12 +56,12 @@ export function NotificationsPage({ onRefreshBadges }: { onRefreshBadges?: () =>
   };
 
   const notifIcons: Record<string, { icon: React.ElementType; color: string; bg: string }> = {
-    partner: { icon: UserPlus, color: "#3B5BDB", bg: "#EDF2FF" },
-    borrow: { icon: Package, color: "#059669", bg: "#ECFDF5" },
-    group: { icon: Layers, color: "#3B5BDB", bg: "#EDF2FF" },
-    return: { icon: RefreshCw, color: "#D97706", bg: "#FFFBEB" },
-    message: { icon: MessageSquare, color: "#3B5BDB", bg: "#EDF2FF" },
-    reminder: { icon: Clock, color: "#DC2626", bg: "#FEF2F2" },
+    partner: { icon: UserPlus, color: "var(--brand-primary)", bg: "var(--brand-tint)" },
+    borrow: { icon: Package, color: "var(--success-text)", bg: "var(--success-bg)" },
+    group: { icon: Layers, color: "var(--brand-primary)", bg: "var(--brand-tint)" },
+    return: { icon: RefreshCw, color: "var(--warning-text)", bg: "var(--warning-bg)" },
+    message: { icon: MessageSquare, color: "var(--brand-primary)", bg: "var(--brand-tint)" },
+    reminder: { icon: Clock, color: "var(--danger-text)", bg: "var(--danger-bg)" },
   };
 
   return (
@@ -80,7 +80,7 @@ export function NotificationsPage({ onRefreshBadges }: { onRefreshBadges?: () =>
       ) : (
         <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
           {notifs.map((n, idx) => {
-            const info = notifIcons[n.type] || { icon: Bell, color: "#475569", bg: "#F1F5F9" };
+            const info = notifIcons[n.type] || { icon: Bell, color: "var(--neutral-text)", bg: "var(--neutral-bg)" };
             const Icon = info.icon;
             return (
               <div

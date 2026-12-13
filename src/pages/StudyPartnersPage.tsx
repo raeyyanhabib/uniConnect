@@ -119,7 +119,7 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
                 student={student}
                 actionEl={
                   student.status === "blocked" ? (
-                    <Badge label="Account Blocked" color="#DC2626" bg="#FEF2F2" />
+                    <Badge label="Account Blocked" color="var(--danger-text)" bg="var(--danger-bg)" />
                   ) : (
                     <button onClick={() => sendRequest(student.id)} style={{ ...btnP, padding: "7px 14px", fontSize: 12 }}>
                       <UserPlus size={14} /> Send Request

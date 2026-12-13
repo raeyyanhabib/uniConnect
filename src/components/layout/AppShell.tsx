@@ -11,7 +11,9 @@ import {
   MapPin,
   Menu,
   MessageSquare,
+  Moon,
   Package,
+  Sun,
   User as UserIcon,
   UserCheck,
   Users,
@@ -251,7 +253,7 @@ function Sidebar({
             border: "none",
             borderRadius: 6,
             padding: "9px 10px",
-            color: "#DC2626",
+            color: C.dangerText,
             cursor: "pointer",
             fontSize: 13,
             fontWeight: 600,
@@ -272,6 +274,8 @@ function TopBar({
   onOpenMobile,
   unreadMessages = 0,
   unreadNotifications = 0,
+  theme,
+  onToggleTheme,
 }: {
   user: User;
   currentPage: string;
@@ -279,6 +283,8 @@ function TopBar({
   onOpenMobile: () => void;
   unreadMessages?: number;
   unreadNotifications?: number;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
 }) {
   const pageLabels: Record<string, string> = {
     dashboard: "Dashboard",
@@ -320,7 +326,27 @@ function TopBar({
         </h1>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <button
+          onClick={onToggleTheme}
+          style={{
+            background: C.base,
+            border: `1px solid ${C.border}`,
+            borderRadius: 6,
+            color: C.txS,
+            cursor: "pointer",
+            minWidth: 40,
+            minHeight: 40,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+
         <button
           onClick={() => onNavigate("notifications")}
           style={{
@@ -330,9 +356,11 @@ function TopBar({
             color: C.txS,
             cursor: "pointer",
             position: "relative",
-            padding: 7,
+            minWidth: 40,
+            minHeight: 40,
             display: "flex",
             alignItems: "center",
+            justifyContent: "center",
           }}
           aria-label="Notifications"
         >
@@ -361,9 +389,11 @@ function TopBar({
             color: C.txS,
             cursor: "pointer",
             position: "relative",
-            padding: 7,
+            minWidth: 40,
+            minHeight: 40,
             display: "flex",
             alignItems: "center",
+            justifyContent: "center",
           }}
           aria-label="Messages"
         >
@@ -414,6 +444,8 @@ export function AppShell({
   isAdmin,
   unreadMessages = 0,
   unreadNotifications = 0,
+  theme,
+  onToggleTheme,
   children,
 }: {
   user: User;
@@ -422,6 +454,8 @@ export function AppShell({
   isAdmin?: boolean;
   unreadMessages?: number;
   unreadNotifications?: number;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -451,6 +485,8 @@ export function AppShell({
           onOpenMobile={() => setMobileOpen(true)}
           unreadMessages={unreadMessages}
           unreadNotifications={unreadNotifications}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
         />
         <main style={{ flex: 1, overflowY: "auto", background: C.base }}>{children}</main>
       </div>

@@ -129,7 +129,7 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
           </button>
 
           {error && (
-            <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "#DC2626", fontSize: 13 }}>
+            <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "var(--danger-text)", fontSize: 13 }}>
               {error}
             </div>
           )}
@@ -202,7 +202,7 @@ export function AdminLoginPage({ onLogin, onNavigate }: AuthPageProps) {
           </FormField>
 
           {error && (
-            <div style={{ color: "#DC2626", fontSize: 13, padding: "8px 12px", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, marginBottom: 12 }}>
+            <div style={{ color: "var(--danger-text)", fontSize: 13, padding: "8px 12px", background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, marginBottom: 12 }}>
               {error}
             </div>
           )}
@@ -370,7 +370,7 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
                 </button>
               </div>
               {error && (
-                <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "8px 12px", marginTop: 12, color: "#DC2626", fontSize: 13 }}>
+                <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, padding: "8px 12px", marginTop: 12, color: "var(--danger-text)", fontSize: 13 }}>
                   {error}
                 </div>
               )}
@@ -442,7 +442,7 @@ export function VerifyStudentPage({ onNavigate }: AuthPageProps) {
             />
           </div>
           {error && (
-            <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "#DC2626", fontSize: 13 }}>
+            <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "var(--danger-text)", fontSize: 13 }}>
               {error}
             </div>
           )}
@@ -500,7 +500,7 @@ export function ResetPasswordPage({ onNavigate }: AuthPageProps) {
                 <input style={inp} placeholder="L241234@lhr.nu.edu.pk" value={email} onChange={(e) => setEmail(e.target.value)} />
               </FormField>
               {error && (
-                <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "#DC2626", fontSize: 13 }}>
+                <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "var(--danger-text)", fontSize: 13 }}>
                   {error}
                 </div>
               )}

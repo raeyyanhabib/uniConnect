@@ -203,8 +203,8 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
 
       {showReport && (
         <Modal title="Report Overdue / Damaged Item" onClose={() => setShowReport(false)}>
-          <div style={{ padding: "12px 14px", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, marginBottom: 16 }}>
-            <p style={{ color: "#DC2626", fontSize: 13, margin: 0 }}>Filing a dispute will notify the admin team and the borrower.</p>
+          <div style={{ padding: "12px 14px", background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, marginBottom: 16 }}>
+            <p style={{ color: "var(--danger-text)", fontSize: 13, margin: 0 }}>Filing a dispute will notify the admin team and the borrower.</p>
           </div>
           <FormField label="Issue Type">
             <select style={inp}>
@@ -360,7 +360,7 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                 <div>
                   <p style={{ fontWeight: 700, color: C.tx, margin: 0 }}>{r.title}</p>
                   <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                    <Badge label={r.category} color="#3B5BDB" bg="#EDF2FF" />
+                    <Badge label={r.category} color="var(--brand-primary)" bg="var(--brand-tint)" />
                     <StatusBadge status={r.status} />
                   </div>
                 </div>

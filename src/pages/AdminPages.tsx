@@ -46,9 +46,9 @@ export function AdminDashboardPage({ onNavigate }: { onNavigate: (page: string) 
             <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: 0 }}>Pending Actions</h3>
           </div>
           {[
-            { label: "User reports awaiting review", count: 3, color: "#DC2626", bg: "#FEF2F2", page: "adminReports" },
-            { label: "Flagged resource listings", count: 2, color: "#D97706", bg: "#FFFBEB", page: "adminResources" },
-            { label: "Blocked user appeals", count: 1, color: "#3B5BDB", bg: "#EDF2FF", page: "adminUsers" },
+            { label: "User reports awaiting review", count: 3, color: "var(--danger-text)", bg: "var(--danger-bg)", page: "adminReports" },
+            { label: "Flagged resource listings", count: 2, color: "var(--warning-text)", bg: "var(--warning-bg)", page: "adminResources" },
+            { label: "Blocked user appeals", count: 1, color: "var(--brand-primary)", bg: "var(--brand-tint)", page: "adminUsers" },
           ].map((a, idx) => (
             <button
               key={a.label}
@@ -294,7 +294,7 @@ export function AdminReportsPage() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
               <div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
-                  <Badge label={r.type} color="#3B5BDB" bg="#EDF2FF" />
+                  <Badge label={r.type} color="var(--brand-primary)" bg="var(--brand-tint)" />
                   <StatusBadge status={r.status} />
                 </div>
                 <p style={{ fontWeight: 600, color: C.tx, margin: "0 0 4px" }}>{r.description}</p>

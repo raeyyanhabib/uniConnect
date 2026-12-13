@@ -1,5 +1,6 @@
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import { AppShell } from "./components/layout/AppShell";
 import { adminUserData, currentUserData } from "./data/mockData";
 import { AdminDashboardPage, AdminReportsPage, AdminResourcesPage, AdminUsersPage } from "./pages/AdminPages";
@@ -21,6 +22,17 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    const saved = localStorage.getItem("uc_theme");
+    return saved === "dark" ? "dark" : "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("uc_theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
 
   const refreshUnreadCounts = useCallback(async () => {
     if (!currentUser || isAdmin) return;
@@ -99,6 +111,28 @@ export default function App() {
   if (!currentUser) {
     return (
       <>
+        <button
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          style={{
+            position: "fixed",
+            top: 16,
+            right: 16,
+            zIndex: 50,
+            background: "var(--bg-surface)",
+            color: "var(--text-primary)",
+            border: "1px solid var(--border-subtle)",
+            borderRadius: 6,
+            minWidth: 42,
+            minHeight: 42,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+          }}
+        >
+          {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
         {currentPage === "login" && <LoginPage onLogin={handleLogin} onNavigate={handleNavigate} />}
         {currentPage === "adminLogin" && <AdminLoginPage onLogin={handleLogin} onNavigate={handleNavigate} />}
         {currentPage === "register" && <RegisterPage onNavigate={handleNavigate} />}
@@ -131,6 +165,8 @@ export default function App() {
       isAdmin={isAdmin}
       unreadMessages={unreadMessages}
       unreadNotifications={unreadNotifications}
+      theme={theme}
+      onToggleTheme={toggleTheme}
     >
       {pageComponents[currentPage] || pageComponents["dashboard"]}
     </AppShell>

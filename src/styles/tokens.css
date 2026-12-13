@@ -15,10 +15,13 @@
 }
 
 :root {
+  color-scheme: light;
+
   /* 60% Dominant Surfaces */
   --bg-canvas: #F8FAFC;
   --bg-surface: #FFFFFF;
   --border-subtle: #E2E8F0;
+  --border-hover: #CBD5E1;
 
   /* 30% Secondary Brand & Structure */
   --brand-primary: #3B5BDB;
@@ -35,13 +38,69 @@
   --text-secondary: #64748B;
   --text-on-brand: #FFFFFF;
 
-  /* Semantic Status (Lending / Lost & Found) */
+  /* Semantic Status & Surfaces */
   --status-available: #10B981;
   --status-pending: #F59E0B;
   --status-danger: #EF4444;
+
+  --success-bg: #ECFDF5;
+  --success-border: #A7F3D0;
+  --success-text: #059669;
+
+  --warning-bg: #FFFBEB;
+  --warning-border: #FDE68A;
+  --warning-text: #D97706;
+
+  --danger-bg: #FEF2F2;
+  --danger-border: #FECACA;
+  --danger-text: #DC2626;
+
+  --neutral-bg: #F1F5F9;
+  --neutral-text: #475569;
 
   /* Restrained Radii */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 60% Pitch Black Surfaces */
+  --bg-canvas: #000000;
+  --bg-surface: #0A0A0A;
+  --border-subtle: #262626;
+  --border-hover: #404040;
+
+  /* 30% Secondary Brand & Structure (preserved) */
+  --brand-primary: #3B5BDB;
+  --brand-hover: #364FC7;
+  --brand-tint: #131B36;
+
+  /* 10% High-Contrast Accent (preserved) */
+  --accent-cta: #F06543;
+  --accent-hover: #D94E2B;
+  --accent-tint: #2A120C;
+
+  /* Typography Neutrals (flipped to white) */
+  --text-primary: #FFFFFF;
+  --text-secondary: #A1A1AA;
+  --text-on-brand: #FFFFFF;
+
+  /* Semantic Status & Surfaces for pitch-black */
+  --success-bg: #052E16;
+  --success-border: #14532D;
+  --success-text: #34D399;
+
+  --warning-bg: #2B1B04;
+  --warning-border: #78350F;
+  --warning-text: #FBBF24;
+
+  --danger-bg: #2D0A0A;
+  --danger-border: #7F1D1D;
+  --danger-text: #F87171;
+
+  --neutral-bg: #171717;
+  --neutral-text: #D4D4D8;
 }

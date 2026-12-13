@@ -1,4 +1,5 @@
 import type React from "react";
+import { useEffect } from "react";
 import { Star, X } from "lucide-react";
 import { C, cardStyle } from "../../styles/theme";
 import type { Resource, TabData, User } from "../../types";
@@ -37,8 +38,8 @@ export function Avatar({ name, size = 36 }: { name?: string; size?: number }) {
 
 export function Badge({
   label,
-  color = "#3B5BDB",
-  bg = "#EDF2FF",
+  color = "var(--brand-primary)",
+  bg = "var(--brand-tint)",
 }: {
   label: React.ReactNode;
   color?: string;
@@ -53,25 +54,25 @@ export function Badge({
 
 export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { color: string; bg: string; label: string }> = {
-    available: { color: "#059669", bg: "#ECFDF5", label: "Available" },
-    borrowed: { color: "#D97706", bg: "#FFFBEB", label: "Borrowed" },
-    paused: { color: "#475569", bg: "#F1F5F9", label: "Paused" },
-    pending: { color: "#D97706", bg: "#FFFBEB", label: "Pending" },
-    approved: { color: "#059669", bg: "#ECFDF5", label: "Approved" },
-    rejected: { color: "#DC2626", bg: "#FEF2F2", label: "Rejected" },
-    active: { color: "#059669", bg: "#ECFDF5", label: "Active" },
-    blocked: { color: "#DC2626", bg: "#FEF2F2", label: "Blocked" },
-    overdue: { color: "#DC2626", bg: "#FEF2F2", label: "Overdue" },
-    returned: { color: "#059669", bg: "#ECFDF5", label: "Returned" },
-    open: { color: "#3B5BDB", bg: "#EDF2FF", label: "Open" },
-    resolved: { color: "#059669", bg: "#ECFDF5", label: "Resolved" },
-    flagged: { color: "#DC2626", bg: "#FEF2F2", label: "Flagged" },
-    investigating: { color: "#D97706", bg: "#FFFBEB", label: "Investigating" },
-    escalated: { color: "#DC2626", bg: "#FEF2F2", label: "Escalated" },
-    public: { color: "#3B5BDB", bg: "#EDF2FF", label: "Public" },
-    private: { color: "#475569", bg: "#F1F5F9", label: "Private" },
+    available: { color: "var(--success-text)", bg: "var(--success-bg)", label: "Available" },
+    borrowed: { color: "var(--warning-text)", bg: "var(--warning-bg)", label: "Borrowed" },
+    paused: { color: "var(--neutral-text)", bg: "var(--neutral-bg)", label: "Paused" },
+    pending: { color: "var(--warning-text)", bg: "var(--warning-bg)", label: "Pending" },
+    approved: { color: "var(--success-text)", bg: "var(--success-bg)", label: "Approved" },
+    rejected: { color: "var(--danger-text)", bg: "var(--danger-bg)", label: "Rejected" },
+    active: { color: "var(--success-text)", bg: "var(--success-bg)", label: "Active" },
+    blocked: { color: "var(--danger-text)", bg: "var(--danger-bg)", label: "Blocked" },
+    overdue: { color: "var(--danger-text)", bg: "var(--danger-bg)", label: "Overdue" },
+    returned: { color: "var(--success-text)", bg: "var(--success-bg)", label: "Returned" },
+    open: { color: "var(--brand-primary)", bg: "var(--brand-tint)", label: "Open" },
+    resolved: { color: "var(--success-text)", bg: "var(--success-bg)", label: "Resolved" },
+    flagged: { color: "var(--danger-text)", bg: "var(--danger-bg)", label: "Flagged" },
+    investigating: { color: "var(--warning-text)", bg: "var(--warning-bg)", label: "Investigating" },
+    escalated: { color: "var(--danger-text)", bg: "var(--danger-bg)", label: "Escalated" },
+    public: { color: "var(--brand-primary)", bg: "var(--brand-tint)", label: "Public" },
+    private: { color: "var(--neutral-text)", bg: "var(--neutral-bg)", label: "Private" },
   };
-  const info = map[status] || { color: "#475569", bg: "#F1F5F9", label: status };
+  const info = map[status] || { color: "var(--neutral-text)", bg: "var(--neutral-bg)", label: status };
   return <Badge label={info.label} color={info.color} bg={info.bg} />;
 }
 
@@ -170,7 +171,7 @@ export function Tabs({
               <span
                 className="tabular-nums"
                 style={{
-                  background: isActive ? C.brandTint : "#F1F5F9",
+                  background: isActive ? C.brandTint : C.neutralBg,
                   borderRadius: 6,
                   padding: "1px 7px",
                   fontSize: 11,
@@ -216,7 +217,7 @@ export function StatCard({
             width: 38,
             height: 38,
             borderRadius: 8,
-            background: "#EDF2FF",
+            background: C.brandTint,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -241,8 +242,16 @@ export function Modal({
   children: React.ReactNode;
   width?: number;
 }) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
   return (
-    <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="overlay" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" style={{ maxWidth: width }}>
         <div
           style={{
@@ -256,7 +265,8 @@ export function Modal({
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: C.tx }}>{title}</h3>
           <button
             onClick={onClose}
-            style={{ background: "none", border: "none", color: C.txM, cursor: "pointer", padding: 4, borderRadius: 6 }}
+            aria-label="Close modal"
+            style={{ background: "none", border: "none", color: C.txM, cursor: "pointer", padding: 8, borderRadius: 6, minWidth: 36, minHeight: 36 }}
           >
             <X size={18} />
           </button>
@@ -360,11 +370,11 @@ export function ResourceCard({
   actionEl?: React.ReactNode;
 }) {
   const catMap: Record<string, { color: string; bg: string }> = {
-    Book: { color: "#3B5BDB", bg: "#EDF2FF" },
-    Equipment: { color: "#D97706", bg: "#FFFBEB" },
-    Notes: { color: "#059669", bg: "#ECFDF5" },
+    Book: { color: "var(--brand-primary)", bg: "var(--brand-tint)" },
+    Equipment: { color: "var(--warning-text)", bg: "var(--warning-bg)" },
+    Notes: { color: "var(--success-text)", bg: "var(--success-bg)" },
   };
-  const catStyle = catMap[resource.category] || { color: "#475569", bg: "#F1F5F9" };
+  const catStyle = catMap[resource.category] || { color: "var(--neutral-text)", bg: "var(--neutral-bg)" };
   return (
     <div className="cardHover" style={{ ...cardStyle(), display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
       <div>
@@ -379,9 +389,9 @@ export function ResourceCard({
         </div>
         <div style={{ display: "flex", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
           <Badge label={resource.category} color={catStyle.color} bg={catStyle.bg} />
-          {resource.condition && <Badge label={resource.condition} color="#475569" bg="#F1F5F9" />}
+          {resource.condition && <Badge label={resource.condition} color="var(--neutral-text)" bg="var(--neutral-bg)" />}
           {resource.maxBorrowDuration && (
-            <Badge label={`Max ${resource.maxBorrowDuration}d`} color="#475569" bg="#F1F5F9" />
+            <Badge label={`Max ${resource.maxBorrowDuration}d`} color="var(--neutral-text)" bg="var(--neutral-bg)" />
           )}
         </div>
         <p style={{ fontSize: 13, color: C.txS, margin: "0 0 14px", lineHeight: 1.5 }}>{resource.description}</p>

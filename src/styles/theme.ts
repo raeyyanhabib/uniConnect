@@ -8,7 +8,7 @@ export const C = {
   card: "var(--bg-surface)",
   cardAlt: "var(--brand-tint)",
   border: "var(--border-subtle)",
-  borderLight: "#CBD5E1",
+  borderLight: "var(--border-hover)",
 
   // 30% Secondary Brand & Structure
   brand: "var(--brand-primary)",
@@ -31,9 +31,21 @@ export const C = {
   red: "var(--status-danger)",
   pink: "var(--accent-cta)",
 
+  // Semantic Surfaces
+  successBg: "var(--success-bg)",
+  successBorder: "var(--success-border)",
+  successText: "var(--success-text)",
+  warningBg: "var(--warning-bg)",
+  warningText: "var(--warning-text)",
+  dangerBg: "var(--danger-bg)",
+  dangerBorder: "var(--danger-border)",
+  dangerText: "var(--danger-text)",
+  neutralBg: "var(--neutral-bg)",
+  neutralText: "var(--neutral-text)",
+
   // Text Neutrals
   tx: "var(--text-primary)",
-  txS: "#334155",
+  txS: "var(--text-primary)",
   txM: "var(--text-secondary)",
 } as const;
 
@@ -43,42 +55,45 @@ export const inp: React.CSSProperties = {
   border: "1px solid var(--border-subtle)",
   borderRadius: "6px",
   padding: "10px 14px",
+  minHeight: "42px",
   color: "var(--text-primary)",
   fontSize: "14px",
   outline: "none",
-  transition: "border-color 0.15s ease, box-shadow 0.15s ease",
+  transition: "border-color 150ms ease, background-color 150ms ease",
 };
 
-/** 10% Accent CTA — Primary action buttons (Join Group, Request Borrow, Sign In, etc.) */
+/** 10% Accent CTA — Primary action buttons */
 export const btnP: React.CSSProperties = {
   background: "var(--accent-cta)",
   color: "#FFFFFF",
   border: "1px solid transparent",
   borderRadius: "6px",
   padding: "9px 18px",
+  minHeight: "40px",
   display: "inline-flex",
   alignItems: "center",
   gap: "8px",
   fontSize: "13px",
   fontWeight: 600,
   cursor: "pointer",
-  transition: "background-color 0.15s ease",
+  transition: "background-color 150ms ease",
 };
 
-/** Brand Secondary button — Academic Indigo outline/tint */
+/** Brand Secondary button — Academic Indigo */
 export const btnBrand: React.CSSProperties = {
   background: "var(--brand-primary)",
   color: "#FFFFFF",
   border: "1px solid transparent",
   borderRadius: "6px",
   padding: "9px 18px",
+  minHeight: "40px",
   display: "inline-flex",
   alignItems: "center",
   gap: "8px",
   fontSize: "13px",
   fontWeight: 600,
   cursor: "pointer",
-  transition: "background-color 0.15s ease",
+  transition: "background-color 150ms ease",
 };
 
 export const btnS: React.CSSProperties = {
@@ -87,43 +102,46 @@ export const btnS: React.CSSProperties = {
   border: "1px solid var(--border-subtle)",
   borderRadius: "6px",
   padding: "9px 16px",
+  minHeight: "40px",
   fontSize: "13px",
   fontWeight: 600,
   cursor: "pointer",
   display: "inline-flex",
   alignItems: "center",
   gap: "8px",
-  transition: "background-color 0.15s ease, border-color 0.15s ease",
+  transition: "background-color 150ms ease, border-color 150ms ease",
 };
 
 export const btnD: React.CSSProperties = {
-  background: "#FEF2F2",
-  color: "#DC2626",
-  border: "1px solid #FECACA",
+  background: "var(--danger-bg)",
+  color: "var(--danger-text)",
+  border: "1px solid var(--danger-border)",
   borderRadius: "6px",
   padding: "7px 14px",
+  minHeight: "36px",
   fontSize: "13px",
   fontWeight: 600,
   cursor: "pointer",
   display: "inline-flex",
   alignItems: "center",
   gap: "6px",
-  transition: "background-color 0.15s ease",
+  transition: "background-color 150ms ease",
 };
 
 export const btnG: React.CSSProperties = {
-  background: "#ECFDF5",
-  color: "#059669",
-  border: "1px solid #A7F3D0",
+  background: "var(--success-bg)",
+  color: "var(--success-text)",
+  border: "1px solid var(--success-border)",
   borderRadius: "6px",
   padding: "7px 14px",
+  minHeight: "36px",
   fontSize: "13px",
   fontWeight: 600,
   cursor: "pointer",
   display: "inline-flex",
   alignItems: "center",
   gap: "6px",
-  transition: "background-color 0.15s ease",
+  transition: "background-color 150ms ease",
 };
 
 export function cardStyle(extra: React.CSSProperties = {}): React.CSSProperties {

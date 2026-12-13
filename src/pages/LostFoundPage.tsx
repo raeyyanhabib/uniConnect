@@ -174,8 +174,8 @@ export function LostFoundPage() {
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <Badge
                   label={item.type}
-                  color={item.type === "Lost" ? "#DC2626" : "#059669"}
-                  bg={item.type === "Lost" ? "#FEF2F2" : "#ECFDF5"}
+                  color={item.type === "Lost" ? "var(--danger-text)" : "var(--success-text)"}
+                  bg={item.type === "Lost" ? "var(--danger-bg)" : "var(--success-bg)"}
                 />
                 <StatusBadge status={item.status} />
               </div>
@@ -200,7 +200,7 @@ export function LostFoundPage() {
                   </button>
                 </div>
               )}
-              {item.status === "resolved" && <Badge label="Reunited" color="#059669" bg="#ECFDF5" />}
+              {item.status === "resolved" && <Badge label="Reunited" color="var(--success-text)" bg="var(--success-bg)" />}
             </div>
           </div>
         ))}
