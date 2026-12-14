@@ -6,7 +6,9 @@ import { clearCache } from '../middleware/cache.js';
 const router = express.Router();
 const prisma = new PrismaClient();
 
-// Enforce authentication and admin role on all /api/admin routes
+// Enforce authentication and admin role on all /api/admin routes.
+// Privacy boundary: admin endpoints intentionally exclude private student messages,
+// conversations, passwords, and personal notes.
 router.use(authenticateToken, requireAdmin);
 
 // GET /api/admin/dashboard — live platform metrics

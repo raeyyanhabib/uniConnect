@@ -106,28 +106,41 @@ export function MessagesPage({ onRefreshBadges }: { onRefreshBadges?: () => void
       const apiRes = await api.post("/api/messages/send", payload);
 
       const targetConvId = activeConv || apiRes.conversationId;
-      if (!activeConv) {
+      const [convList, res] = await Promise.all([
+        !activeConv ? api.get("/api/messages") : Promise.resolve(null),
+        api.get(`/api/messages/${targetConvId}/messages`),
+      ]);
+
+      const formattedMsgs = res.map((m: { id: string; text: string; sentAt: string; mine: number }) => ({
+        msgId: m.id,
+        text: m.text,
+        time: new Date(m.sentAt).toLocaleTimeString(),
+        mine: m.mine === 1,
+      }));
+
+      if (convList) {
+        // Hydrate newly created conversation immediately so UI updates without waiting for poll
+        setConvos(
+          convList.map((c: { id: string; participantName: string; lastMessage?: string; lastMessageTime?: string; unreadCount?: number; createdAt: string }) => ({
+            conversationId: c.id,
+            participant: { name: c.participantName },
+            messages: c.id === targetConvId ? formattedMsgs : [],
+            lastMsg: c.id === targetConvId ? text : c.lastMessage || "",
+            unread: c.id === targetConvId ? 0 : c.unreadCount || 0,
+            time: new Date(c.lastMessageTime || c.createdAt).toLocaleTimeString(),
+          }))
+        );
         setNewTarget(null);
         setActiveConv(targetConvId);
+      } else {
+        setConvos((cs) =>
+          cs.map((c) =>
+            c.conversationId === targetConvId
+              ? { ...c, messages: formattedMsgs, lastMsg: text }
+              : c
+          )
+        );
       }
-
-      const res = await api.get(`/api/messages/${targetConvId}/messages`);
-      setConvos((cs) =>
-        cs.map((c) =>
-          c.conversationId === targetConvId
-            ? {
-                ...c,
-                messages: res.map((m: { id: string; text: string; sentAt: string; mine: number }) => ({
-                  msgId: m.id,
-                  text: m.text,
-                  time: new Date(m.sentAt).toLocaleTimeString(),
-                  mine: m.mine === 1,
-                })),
-                lastMsg: text,
-              }
-            : c
-        )
-      );
     } catch (err) {
       console.error(err);
     }

@@ -99,6 +99,54 @@ test('UniConnect API Test Suite', async (t) => {
     assert.equal(res.status, 403);
   });
 
+  await t.test('New message sent by Rayan should immediately appear in Abdul Rehman account', async () => {
+    const partnersRes = await request(app)
+      .get('/api/partners')
+      .set('Authorization', `Bearer ${rayanToken}`);
+    assert.equal(partnersRes.status, 200);
+    const abdulRehman = partnersRes.body.find((p) => p.email === 'l240555@lhr.nu.edu.pk');
+    assert.ok(abdulRehman);
+
+    const uniqueText = `Cross-account sync message ${Date.now()}`;
+    const sendRes = await request(app)
+      .post('/api/messages/send')
+      .set('Authorization', `Bearer ${rayanToken}`)
+      .send({ toUserId: abdulRehman.id, text: uniqueText });
+    assert.equal(sendRes.status, 201);
+
+    const convRes = await request(app)
+      .get('/api/messages')
+      .set('Authorization', `Bearer ${zainabToken}`);
+    assert.equal(convRes.status, 200);
+    const conv = convRes.body.find((c) => c.id === sendRes.body.conversationId);
+    assert.ok(conv);
+    assert.equal(conv.lastMessage, uniqueText);
+
+    const msgsRes = await request(app)
+      .get(`/api/messages/${conv.id}/messages`)
+      .set('Authorization', `Bearer ${zainabToken}`);
+    assert.equal(msgsRes.status, 200);
+    assert.ok(msgsRes.body.some((m) => m.text === uniqueText && m.mine === 0));
+  });
+
+  await t.test('Admin privacy guardrail should block admin from reading student messages (403)', async () => {
+    const adminLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'admin@university.edu', password: '128' });
+    assert.equal(adminLogin.status, 200);
+    const adminToken = adminLogin.body.token;
+
+    const msgListRes = await request(app)
+      .get('/api/messages')
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(msgListRes.status, 403);
+
+    const unreadRes = await request(app)
+      .get('/api/messages/unread-count')
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(unreadRes.status, 403);
+  });
+
   await t.test('GET /api/reports/pdf should return binary PDF stream', async () => {
     const res = await request(app).get('/api/reports/pdf');
     assert.equal(res.status, 200);

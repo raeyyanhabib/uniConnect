@@ -7,6 +7,14 @@ const prisma = new PrismaClient();
 
 router.use(authenticateToken);
 
+// Privacy guardrail: campus administrators cannot access or read private student messages
+router.use((req, res, next) => {
+  if (req.user?.role === 'admin') {
+    return res.status(403).json({ error: 'Administrators cannot access private student messages.' });
+  }
+  next();
+});
+
 // GET /api/messages/unread-count
 router.get('/unread-count', async (req, res) => {
   try {

@@ -26,12 +26,12 @@ async function main() {
 
   const passwordHash = await bcrypt.hash('128', 10);
 
-  // Six Student Seed Accounts (password: 128)
+  // Five Student Seed Accounts (password: 128)
   const u0690 = await prisma.user.create({
     data: {
       email: 'l240690@lhr.nu.edu.pk',
       passwordHash,
-      displayName: 'Raeyyan Habib',
+      displayName: 'Rayan Habib',
       department: 'Computer Science',
       semester: '4th',
       bio: 'Algorithms, systems design, and late-night lab prep.',
@@ -45,7 +45,7 @@ async function main() {
     data: {
       email: 'l240555@lhr.nu.edu.pk',
       passwordHash,
-      displayName: 'Zainab Tariq',
+      displayName: 'Abdul Rehman Ahmed',
       department: 'Computer Science',
       semester: '4th',
       bio: 'Database systems and backend APIs.',
@@ -55,11 +55,11 @@ async function main() {
     }
   });
 
-  const u0981 = await prisma.user.create({
+  const u0651 = await prisma.user.create({
     data: {
-      email: 'l240981@lhr.nu.edu.pk',
+      email: 'l240651@lhr.nu.edu.pk',
       passwordHash,
-      displayName: 'Hamza Raza',
+      displayName: 'Rohan Sukhera',
       department: 'Software Engineering',
       semester: '4th',
       bio: 'Full-stack TypeScript and UI engineering.',
@@ -69,11 +69,11 @@ async function main() {
     }
   });
 
-  const u0878 = await prisma.user.create({
+  const u0981 = await prisma.user.create({
     data: {
-      email: 'l240878@lhr.nu.edu.pk',
+      email: 'l240981@lhr.nu.edu.pk',
       passwordHash,
-      displayName: 'Ayesha Khan',
+      displayName: 'Ahmed Ibrahim',
       department: 'Data Science',
       semester: '4th',
       bio: 'Machine learning, probability, and linear algebra.',
@@ -83,29 +83,15 @@ async function main() {
     }
   });
 
-  const u0651 = await prisma.user.create({
+  const u8788 = await prisma.user.create({
     data: {
-      email: 'l240651@lhr.nu.edu.pk',
+      email: 'l248788@lhr.nu.edu.pk',
       passwordHash,
-      displayName: 'Bilal Ahmed',
-      department: 'Computer Science',
-      semester: '4th',
-      bio: 'Operating systems and C++ problem solving.',
-      rating: 4.5,
-      isVerified: true,
-      role: 'student'
-    }
-  });
-
-  const u1234 = await prisma.user.create({
-    data: {
-      email: 'l241234@lhr.nu.edu.pk',
-      passwordHash,
-      displayName: 'Sara Malik',
+      displayName: 'Faizan Ashraf',
       department: 'Artificial Intelligence',
       semester: '4th',
-      bio: 'Computer vision and competitive programming.',
-      rating: 4.8,
+      bio: 'Computer vision and operating systems.',
+      rating: 4.5,
       isVerified: true,
       role: 'student'
     }
@@ -124,23 +110,24 @@ async function main() {
     }
   });
 
-  // Accepted Study Partners among the 6 accounts
+  // Accepted Study Partners among the seeded accounts
   await prisma.partnerRequest.createMany({
     data: [
       { fromId: u0690.id, toId: u0555.id, status: 'accepted' },
+      { fromId: u0690.id, toId: u0651.id, status: 'accepted' },
       { fromId: u0690.id, toId: u0981.id, status: 'accepted' },
-      { fromId: u0555.id, toId: u0878.id, status: 'accepted' },
-      { fromId: u0651.id, toId: u1234.id, status: 'accepted' },
-      { fromId: u0878.id, toId: u0690.id, status: 'pending' }
+      { fromId: u0555.id, toId: u0981.id, status: 'accepted' },
+      { fromId: u0651.id, toId: u8788.id, status: 'accepted' },
+      { fromId: u8788.id, toId: u0690.id, status: 'pending' }
     ]
   });
 
-  // Study Group with a subset of the 6 accounts (0690, 0555, 0981, 0878)
+  // Study Group with a subset of the seeded accounts (Rayan, Abdul Rehman, Rohan, Ahmed)
   await prisma.studyGroup.create({
     data: {
       name: 'CS2004 Database & Algo Squad',
       courseCode: 'CS2004',
-      description: 'Weekly problem-solving sessions for L24 batch (0690, 0555, 0981, 0878).',
+      description: 'Weekly problem-solving sessions for L24 batch.',
       capacity: 8,
       visibility: 'public',
       creatorId: u0690.id,
@@ -148,8 +135,8 @@ async function main() {
         create: [
           { userId: u0690.id, role: 'creator' },
           { userId: u0555.id, role: 'member' },
-          { userId: u0981.id, role: 'member' },
-          { userId: u0878.id, role: 'member' }
+          { userId: u0651.id, role: 'member' },
+          { userId: u0981.id, role: 'member' }
         ]
       },
       announcements: {
@@ -160,7 +147,7 @@ async function main() {
     }
   });
 
-  // Second public group for discovery (subset: 0651, 1234)
+  // Second public group for discovery (Faizan & Rohan)
   await prisma.studyGroup.create({
     data: {
       name: 'AI & Systems Lab Prep',
@@ -168,63 +155,63 @@ async function main() {
       description: 'Preparing lab assignments and past papers together.',
       capacity: 10,
       visibility: 'public',
-      creatorId: u1234.id,
+      creatorId: u8788.id,
       members: {
         create: [
-          { userId: u1234.id, role: 'creator' },
+          { userId: u8788.id, role: 'creator' },
           { userId: u0651.id, role: 'member' }
         ]
       }
     }
   });
 
-  // Dummy Conversations & Messages (with unread messages for substance)
+  // Conversations & Messages between accounts
   const conv1 = await prisma.conversation.create({
     data: { user1Id: u0690.id, user2Id: u0555.id }
   });
   await prisma.message.createMany({
     data: [
-      { conversationId: conv1.id, senderId: u0690.id, content: 'Hey Zainab, are you bringing the DBMS notes today?', isRead: true },
-      { conversationId: conv1.id, senderId: u0555.id, content: 'Yes! Already packed them, heading to the CS block now.', isRead: false },
+      { conversationId: conv1.id, senderId: u0690.id, content: 'Hey Abdul Rehman, are you bringing the DBMS notes today?', isRead: true },
+      { conversationId: conv1.id, senderId: u0555.id, content: 'Yes, packed them already. Heading to the CS block now.', isRead: false },
       { conversationId: conv1.id, senderId: u0555.id, content: 'Meet outside Lab 3 at 2:15?', isRead: false }
     ]
   });
 
   const conv2 = await prisma.conversation.create({
-    data: { user1Id: u0690.id, user2Id: u0981.id }
+    data: { user1Id: u0690.id, user2Id: u0651.id }
   });
   await prisma.message.createMany({
     data: [
-      { conversationId: conv2.id, senderId: u0981.id, content: 'Did you push the project schema update yet?', isRead: false }
+      { conversationId: conv2.id, senderId: u0651.id, content: 'Did you push the latest schema update yet?', isRead: false }
     ]
   });
 
   const conv3 = await prisma.conversation.create({
-    data: { user1Id: u0555.id, user2Id: u0878.id }
+    data: { user1Id: u0555.id, user2Id: u0981.id }
   });
   await prisma.message.createMany({
     data: [
-      { conversationId: conv3.id, senderId: u0878.id, content: 'Can we review the probability quiz solutions after class?', isRead: false }
+      { conversationId: conv3.id, senderId: u0981.id, content: 'Can we review the probability quiz solutions after class?', isRead: false }
     ]
   });
 
   const conv4 = await prisma.conversation.create({
-    data: { user1Id: u0651.id, user2Id: u1234.id }
+    data: { user1Id: u0651.id, user2Id: u8788.id }
   });
   await prisma.message.createMany({
     data: [
-      { conversationId: conv4.id, senderId: u1234.id, content: 'Shared the OS lab starter repo in the group.', isRead: false }
+      { conversationId: conv4.id, senderId: u8788.id, content: 'Shared the OS lab starter repo in the group.', isRead: false }
     ]
   });
 
   // Unread Notifications
   await prisma.notification.createMany({
     data: [
-      { userId: u0690.id, type: 'message', message: 'Zainab Tariq sent you 2 new messages', referenceId: conv1.id, isRead: false },
-      { userId: u0690.id, type: 'message', message: 'Hamza Raza sent you a new message', referenceId: conv2.id, isRead: false },
-      { userId: u0690.id, type: 'partner', message: 'Ayesha Khan sent you a study partner request', isRead: false },
-      { userId: u0555.id, type: 'message', message: 'Ayesha Khan sent you a new message', referenceId: conv3.id, isRead: false },
-      { userId: u0651.id, type: 'message', message: 'Sara Malik sent you a new message', referenceId: conv4.id, isRead: false }
+      { userId: u0690.id, type: 'message', message: 'Abdul Rehman Ahmed sent you 2 new messages', referenceId: conv1.id, isRead: false },
+      { userId: u0690.id, type: 'message', message: 'Rohan Sukhera sent you a new message', referenceId: conv2.id, isRead: false },
+      { userId: u0690.id, type: 'partner', message: 'Faizan Ashraf sent you a study partner request', isRead: false },
+      { userId: u0555.id, type: 'message', message: 'Ahmed Ibrahim sent you a new message', referenceId: conv3.id, isRead: false },
+      { userId: u0651.id, type: 'message', message: 'Faizan Ashraf sent you a new message', referenceId: conv4.id, isRead: false }
     ]
   });
 
@@ -259,13 +246,12 @@ async function main() {
     }
   });
 
-  console.log('Database seeded successfully with 6 student accounts (password: 128)!');
-  console.log(' - l240690@lhr.nu.edu.pk');
-  console.log(' - l240555@lhr.nu.edu.pk');
-  console.log(' - l240981@lhr.nu.edu.pk');
-  console.log(' - l240878@lhr.nu.edu.pk');
-  console.log(' - l240651@lhr.nu.edu.pk');
-  console.log(' - l241234@lhr.nu.edu.pk');
+  console.log('Database seeded successfully with 5 student accounts + admin (password: 128)!');
+  console.log(' - l240690@lhr.nu.edu.pk (Rayan Habib)');
+  console.log(' - l240555@lhr.nu.edu.pk (Abdul Rehman Ahmed)');
+  console.log(' - l240651@lhr.nu.edu.pk (Rohan Sukhera)');
+  console.log(' - l240981@lhr.nu.edu.pk (Ahmed Ibrahim)');
+  console.log(' - l248788@lhr.nu.edu.pk (Faizan Ashraf)');
 }
 
 main()

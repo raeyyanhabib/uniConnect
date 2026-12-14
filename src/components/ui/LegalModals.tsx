@@ -30,8 +30,8 @@ export function LegalModal({
           </p>
           <p style={{ margin: 0 }}>
             <strong>3. Access & Security:</strong> Passwords are hashed with bcrypt, API routes enforce JWT
-            authentication and ownership checks, and your data is never sold or shared with third-party
-            advertisers.
+            authentication and ownership checks, campus administrators cannot read private student messages,
+            and your data is never sold or shared with third-party advertisers.
           </p>
           <p style={{ margin: 0 }}>
             <strong>4. Your Controls:</strong> You can update your profile, adjust visibility settings, or
