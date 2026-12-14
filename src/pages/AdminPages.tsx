@@ -12,6 +12,7 @@ interface AdminDashboardData {
   totalGroups: number;
   totalResources: number;
   pendingReports: number;
+  flaggedResources: number;
   lostItems: number;
 }
 
@@ -46,9 +47,9 @@ export function AdminDashboardPage({ onNavigate }: { onNavigate: (page: string) 
             <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: 0 }}>Pending Actions</h3>
           </div>
           {[
-            { label: "User reports awaiting review", count: 3, color: "var(--danger-text)", bg: "var(--danger-bg)", page: "adminReports" },
-            { label: "Flagged resource listings", count: 2, color: "var(--warning-text)", bg: "var(--warning-bg)", page: "adminResources" },
-            { label: "Blocked user appeals", count: 1, color: "var(--brand-primary)", bg: "var(--brand-tint)", page: "adminUsers" },
+            { label: "User reports awaiting review", count: data?.pendingReports ?? 0, color: "var(--danger-text)", bg: "var(--danger-bg)", page: "adminReports" },
+            { label: "Flagged resource listings", count: data?.flaggedResources ?? 0, color: "var(--warning-text)", bg: "var(--warning-bg)", page: "adminResources" },
+            { label: "Inactive or blocked accounts", count: data ? Math.max(0, data.totalUsers - data.activeUsers) : 0, color: "var(--brand-primary)", bg: "var(--brand-tint)", page: "adminUsers" },
           ].map((a, idx) => (
             <button
               key={a.label}

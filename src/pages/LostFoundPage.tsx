@@ -193,7 +193,7 @@ export function LostFoundPage() {
               {item.status === "open" && (
                 <div style={{ display: "flex", gap: 8 }}>
                   <button onClick={() => resolveItem(item.itemId)} style={{ ...btnG, padding: "5px 12px", fontSize: 12 }}>
-                    <Check size={13} /> Resolve
+                    <Check size={13} /> Mark Resolved
                   </button>
                   <button style={{ ...btnS, padding: "5px 12px", fontSize: 12 }}>
                     <MessageSquare size={13} /> Contact

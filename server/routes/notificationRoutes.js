@@ -7,11 +7,11 @@ const prisma = new PrismaClient();
 
 router.use(authenticateToken);
 
-// GET /api/notifications
+// GET /api/notifications — returns only unread notifications so read items clear away
 router.get('/', async (req, res) => {
   try {
     const notifications = await prisma.notification.findMany({
-      where: { userId: req.user.id },
+      where: { userId: req.user.id, isRead: false },
       orderBy: { createdAt: 'desc' }
     });
 
@@ -31,7 +31,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// PUT /api/notifications/read-all
+// PUT /api/notifications/read-all — marks all unread notifications as read
 router.put('/read-all', async (req, res) => {
   try {
     await prisma.notification.updateMany({
@@ -45,7 +45,7 @@ router.put('/read-all', async (req, res) => {
   }
 });
 
-// PUT /api/notifications/:id/read
+// PUT /api/notifications/:id/read — marks a single notification as read
 router.put('/:id/read', async (req, res) => {
   try {
     await prisma.notification.updateMany({

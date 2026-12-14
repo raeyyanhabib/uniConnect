@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, Layers, Lock, LogOut, Plus, Send, UserMinus, UserPlus, Volume2 } from "lucide-react";
-import { currentUserData } from "../data/mockData";
 import { api } from "../services/api";
 import { C, btnD, btnP, btnS, cardStyle, inp } from "../styles/theme";
+import type { User } from "../types";
 import { Avatar, Badge, EmptyState, FormField, SectionHeader, StatusBadge, Tabs } from "../components/ui";
 
 interface GroupMember {
@@ -32,7 +32,7 @@ interface GroupItem {
   announcements?: GroupAnnouncement[];
 }
 
-export function StudyGroupsPage() {
+export function StudyGroupsPage({ user }: { user?: User | null }) {
   const [tab, setTab] = useState("myGroups");
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [detailedGroup, setDetailedGroup] = useState<GroupItem | null>(null);
@@ -174,8 +174,8 @@ export function StudyGroupsPage() {
                   <p style={{ fontSize: 13, fontWeight: 600, color: C.tx, margin: 0 }}>{m.name}</p>
                   <p style={{ fontSize: 11, color: C.txM, margin: 0 }}>{m.department}</p>
                 </div>
-                {m.id === currentUserData.userId && <Badge label="You" color="var(--brand-primary)" bg="var(--brand-tint)" />}
-                {grp.isCreator === 1 && m.id !== currentUserData.userId && (
+                {m.id === user?.userId && <Badge label="You" color="var(--brand-primary)" bg="var(--brand-tint)" />}
+                {grp.isCreator === 1 && m.id !== user?.userId && (
                   <button
                     onClick={() => removeMember(m.id)}
                     style={{ background: "none", border: "none", color: "#DC2626", cursor: "pointer", padding: 4 }}
@@ -198,7 +198,7 @@ export function StudyGroupsPage() {
                   placeholder="Post an announcement…"
                 />
                 <button onClick={postAnnouncement} style={{ ...btnP, marginTop: 8, padding: "7px 14px", fontSize: 12 }}>
-                  <Send size={13} /> Post
+                  <Send size={13} /> Post Announcement
                 </button>
               </div>
             )}

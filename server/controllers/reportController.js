@@ -24,7 +24,7 @@ export const generatePdfReport = async (req, res) => {
     doc.pipe(res);
 
     // Title Section
-    doc.fontSize(22).fillColor('#1E293B').text('UniConnect — Platform Summary Report', { align: 'center' });
+    doc.fontSize(22).fillColor('#1E293B').text('UniConnect: Platform Summary Report', { align: 'center' });
     doc.moveDown(0.5);
     doc.fontSize(10).fillColor('#64748B').text(`Generated on: ${new Date().toLocaleString()}`, { align: 'center' });
     doc.moveDown(1.5);

@@ -62,7 +62,7 @@ export const inp: React.CSSProperties = {
   transition: "border-color 150ms ease, background-color 150ms ease",
 };
 
-/** 10% Accent CTA — Primary action buttons */
+/** 10% Accent CTA: Primary action buttons */
 export const btnP: React.CSSProperties = {
   background: "var(--accent-cta)",
   color: "#FFFFFF",
@@ -79,7 +79,7 @@ export const btnP: React.CSSProperties = {
   transition: "background-color 150ms ease",
 };
 
-/** Brand Secondary button — Academic Indigo */
+/** Brand Secondary button: Academic Indigo */
 export const btnBrand: React.CSSProperties = {
   background: "var(--brand-primary)",
   color: "#FFFFFF",

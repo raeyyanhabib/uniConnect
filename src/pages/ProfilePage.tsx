@@ -7,6 +7,7 @@ import { Avatar, FormField, StarRating, Tabs } from "../components/ui";
 
 export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) => void }) {
   const [profile, setProfile] = useState<User & { avgRating?: number }>(user);
+  const [stats, setStats] = useState({ partners: 0, groups: 0, resources: 0 });
   const [tab, setTab] = useState("view");
   const [editForm, setEditForm] = useState({
     name: user.name,
@@ -22,11 +23,13 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
     allowPartnerRequests: true,
     profileVisibility: "public",
   });
+  const [pwForm, setPwForm] = useState({ currentPassword: "", newPassword: "" });
+  const [statusMsg, setStatusMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
+  // Load user profile and real summary counts
   useEffect(() => {
-    api
-      .get("/api/users/me")
-      .then((data) => {
+    Promise.all([api.get("/api/users/me"), api.get("/api/users/dashboard")])
+      .then(([data, dash]) => {
         setProfile(data);
         setEditForm({
           name: data.name,
@@ -42,6 +45,13 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
           allowPartnerRequests: data.allowRequests === 1,
           profileVisibility: data.visibility || "public",
         });
+        if (dash?.stats) {
+          setStats({
+            partners: dash.stats.partners,
+            groups: dash.stats.groups,
+            resources: dash.stats.resources,
+          });
+        }
       })
       .catch(console.error);
   }, []);
@@ -63,9 +73,69 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
     { id: "privacy", label: "Privacy Settings" },
   ];
 
+  // Save edited profile fields to the backend
+  const saveProfile = async () => {
+    setStatusMsg(null);
+    try {
+      const updated = await api.put("/api/users/me", {
+        displayName: editForm.name,
+        bio: editForm.bio,
+        department: editForm.dept,
+        semester: editForm.semester,
+      });
+      setProfile((p) => ({ ...p, ...updated }));
+      setStatusMsg({ type: "ok", text: "Profile updated." });
+      setTab("view");
+    } catch (err: unknown) {
+      setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Failed to save profile" });
+    }
+  };
+
+  // Save privacy visibility preference
+  const savePrivacy = async () => {
+    setStatusMsg(null);
+    try {
+      await api.put("/api/users/me", {
+        privacyHideProfile: privacySettings.profileVisibility === "private",
+      });
+      setStatusMsg({ type: "ok", text: "Privacy settings saved." });
+    } catch (err: unknown) {
+      setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Failed to save privacy settings" });
+    }
+  };
+
+  // Change password with current password check
+  const updatePassword = async () => {
+    setStatusMsg(null);
+    try {
+      await api.put("/api/users/password", pwForm);
+      setPwForm({ currentPassword: "", newPassword: "" });
+      setStatusMsg({ type: "ok", text: "Password updated successfully." });
+    } catch (err: unknown) {
+      setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Password update failed" });
+    }
+  };
+
   return (
     <div className="pageAnim" style={{ padding: 28, maxWidth: 740, margin: "0 auto" }}>
-      <Tabs tabs={tabs} active={tab} onSelect={setTab} />
+      <Tabs tabs={tabs} active={tab} onSelect={(t) => { setStatusMsg(null); setTab(t); }} />
+      {statusMsg && (
+        <div
+          style={{
+            marginBottom: 16,
+            padding: "10px 14px",
+            borderRadius: 6,
+            fontSize: 13,
+            fontWeight: 600,
+            background: statusMsg.type === "ok" ? C.successBg : C.dangerBg,
+            color: statusMsg.type === "ok" ? C.successText : C.dangerText,
+            border: `1px solid ${statusMsg.type === "ok" ? C.successBorder : C.dangerBorder}`,
+          }}
+        >
+          {statusMsg.text}
+        </div>
+      )}
+
       {tab === "view" && (
         <div>
           <div style={{ ...cardStyle(), display: "flex", gap: 20, alignItems: "flex-start", marginBottom: 16, flexWrap: "wrap" }}>
@@ -81,9 +151,9 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
           </div>
           <div className="uc-grid-3">
             {[
-              { label: "Study Partners", value: "-", icon: Users },
-              { label: "Study Groups", value: "-", icon: Layers },
-              { label: "Resources Listed", value: "-", icon: Package },
+              { label: "Study Partners", value: stats.partners, icon: Users },
+              { label: "Study Groups", value: stats.groups, icon: Layers },
+              { label: "Resources Listed", value: stats.resources, icon: Package },
             ].map((s) => (
               <div key={s.label} style={cardStyle({ textAlign: "center", padding: 16 })}>
                 <s.icon size={20} color={C.brand} style={{ marginBottom: 8 }} />
@@ -125,8 +195,8 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
             </select>
           </FormField>
           <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
-            <button style={btnP}>
-              <Check size={15} /> Save Changes
+            <button onClick={saveProfile} style={btnP}>
+              <Check size={15} /> Save Profile
             </button>
             <button style={btnS} onClick={() => setTab("view")}>
               <X size={15} /> Cancel
@@ -168,6 +238,7 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
               </div>
               <button
                 onClick={() => togglePrivacy(s.key)}
+                aria-label={s.label}
                 style={{ background: "none", border: "none", cursor: "pointer", color: privacySettings[s.key] ? C.brand : "#94A3B8" }}
               >
                 {privacySettings[s.key] ? <ToggleRight size={28} /> : <ToggleLeft size={28} />}
@@ -181,12 +252,12 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
                 value={String(privacySettings.profileVisibility)}
                 onChange={(e) => setPrivacySettings((p) => ({ ...p, profileVisibility: e.target.value }))}
               >
-                <option value="public">Public – Visible to all students</option>
+                <option value="public">Public: Visible to all students</option>
                 <option value="partners">Partners Only</option>
-                <option value="private">Private – Hidden</option>
+                <option value="private">Private: Hidden</option>
               </select>
             </FormField>
-            <button style={{ ...btnP, marginTop: 4 }}>
+            <button onClick={savePrivacy} style={{ ...btnP, marginTop: 4 }}>
               <Check size={15} /> Save Privacy Settings
             </button>
           </div>
@@ -194,12 +265,24 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
             <h3 style={{ fontSize: 17, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Change Password</h3>
             <p style={{ color: C.txM, fontSize: 13, marginBottom: 16 }}>Update your account security credentials.</p>
             <FormField label="Current Password">
-              <input type="password" style={{ ...inp, maxWidth: 320 }} placeholder="Current password" />
+              <input
+                type="password"
+                style={{ ...inp, maxWidth: 320 }}
+                placeholder="Current password"
+                value={pwForm.currentPassword}
+                onChange={(e) => setPwForm((p) => ({ ...p, currentPassword: e.target.value }))}
+              />
             </FormField>
             <FormField label="New Password">
-              <input type="password" style={{ ...inp, maxWidth: 320 }} placeholder="Min 8 characters" />
+              <input
+                type="password"
+                style={{ ...inp, maxWidth: 320 }}
+                placeholder="Min 3 characters"
+                value={pwForm.newPassword}
+                onChange={(e) => setPwForm((p) => ({ ...p, newPassword: e.target.value }))}
+              />
             </FormField>
-            <button style={{ ...btnP, marginTop: 8 }} onClick={() => alert("Password updated successfully!")}>
+            <button style={{ ...btnP, marginTop: 8 }} onClick={updatePassword}>
               <KeyRound size={15} /> Update Password
             </button>
           </div>

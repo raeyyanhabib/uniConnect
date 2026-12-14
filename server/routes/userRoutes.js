@@ -1,13 +1,28 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+import { z } from 'zod';
 import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
 const prisma = new PrismaClient();
 
+const updateProfileSchema = z.object({
+  displayName: z.string().trim().min(2).max(80).optional(),
+  bio: z.string().trim().max(400).optional(),
+  department: z.string().trim().max(80).optional(),
+  semester: z.union([z.string(), z.number()]).optional(),
+  privacyHideProfile: z.boolean().optional()
+});
+
+const updatePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  newPassword: z.string().min(3, 'New password must be at least 3 characters')
+});
+
 router.use(authenticateToken);
 
-// GET /api/users/dashboard
+// GET /api/users/dashboard — aggregate counts for the authenticated user
 router.get('/dashboard', async (req, res) => {
   try {
     const userId = req.user.id;
@@ -29,12 +44,10 @@ router.get('/dashboard', async (req, res) => {
   }
 });
 
-// GET /api/users/me
+// GET /api/users/me — current user profile and privacy state
 router.get('/me', async (req, res) => {
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id }
-    });
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     if (!user) return res.status(404).json({ error: 'User not found' });
 
     return res.json({
@@ -56,6 +69,69 @@ router.get('/me', async (req, res) => {
   } catch (err) {
     console.error('Get profile error:', err);
     return res.status(500).json({ error: 'Failed to load user profile' });
+  }
+});
+
+// PUT /api/users/me — update profile details and visibility
+router.put('/me', async (req, res) => {
+  try {
+    const parsed = updateProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors });
+    }
+
+    const { displayName, bio, department, semester, privacyHideProfile } = parsed.data;
+    const data = {};
+    if (displayName !== undefined) data.displayName = displayName;
+    if (bio !== undefined) data.bio = bio;
+    if (department !== undefined) data.department = department;
+    if (semester !== undefined) data.semester = String(semester);
+    if (privacyHideProfile !== undefined) data.privacyHideProfile = privacyHideProfile;
+
+    const updated = await prisma.user.update({
+      where: { id: req.user.id },
+      data
+    });
+
+    return res.json({
+      id: updated.id,
+      userId: updated.id,
+      name: updated.displayName,
+      email: updated.email,
+      department: updated.department,
+      semester: updated.semester,
+      bio: updated.bio,
+      avgRating: updated.rating,
+      visibility: updated.privacyHideProfile ? 'private' : 'public'
+    });
+  } catch (err) {
+    console.error('Update profile error:', err);
+    return res.status(500).json({ error: 'Failed to update profile' });
+  }
+});
+
+// PUT /api/users/password — verify current password and update hash
+router.put('/password', async (req, res) => {
+  try {
+    const parsed = updatePasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const matches = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
+    if (!matches) {
+      return res.status(400).json({ error: 'Current password is incorrect' });
+    }
+
+    const passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
+    await prisma.user.update({ where: { id: req.user.id }, data: { passwordHash } });
+    return res.json({ message: 'Password updated successfully' });
+  } catch (err) {
+    console.error('Update password error:', err);
+    return res.status(500).json({ error: 'Failed to update password' });
   }
 });
 

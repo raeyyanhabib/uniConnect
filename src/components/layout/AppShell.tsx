@@ -22,6 +22,7 @@ import {
 import { C } from "../../styles/theme";
 import type { User } from "../../types";
 import { Avatar } from "../ui";
+import { LegalModal } from "../ui/LegalModals";
 
 interface NavItem {
   id: string;
@@ -83,6 +84,7 @@ function Sidebar({
   onCloseMobile,
   unreadMessages = 0,
   unreadNotifications = 0,
+  onOpenLegal,
 }: {
   currentPage: string;
   onNavigate: (page: string) => void;
@@ -91,6 +93,7 @@ function Sidebar({
   onCloseMobile: () => void;
   unreadMessages?: number;
   unreadNotifications?: number;
+  onOpenLegal: (type: "privacy" | "terms") => void;
 }) {
   const groups = isAdmin ? adminNavGroups : navGroups;
   const go = (page: string) => {
@@ -262,6 +265,20 @@ function Sidebar({
         >
           <LogOut size={16} /> Sign Out
         </button>
+        <div style={{ display: "flex", gap: 12, padding: "8px 10px 0", fontSize: 11, color: C.txM }}>
+          <button
+            onClick={() => onOpenLegal("privacy")}
+            style={{ background: "none", border: "none", padding: 0, color: C.txM, cursor: "pointer", fontSize: 11, textDecoration: "underline" }}
+          >
+            Privacy Policy
+          </button>
+          <button
+            onClick={() => onOpenLegal("terms")}
+            style={{ background: "none", border: "none", padding: 0, color: C.txM, cursor: "pointer", fontSize: 11, textDecoration: "underline" }}
+          >
+            Terms
+          </button>
+        </div>
       </div>
     </aside>
   );
@@ -459,9 +476,11 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [legalModal, setLegalModal] = useState<"privacy" | "terms" | null>(null);
 
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden", background: C.base }}>
+      <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
@@ -476,6 +495,7 @@ export function AppShell({
         onCloseMobile={() => setMobileOpen(false)}
         unreadMessages={unreadMessages}
         unreadNotifications={unreadNotifications}
+        onOpenLegal={setLegalModal}
       />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0 }}>
         <TopBar

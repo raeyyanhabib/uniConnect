@@ -4,22 +4,19 @@ import {
   Check,
   CheckCircle,
   Download,
-  Edit,
-  Flag,
   Image,
   MessageSquare,
   Pause,
   Play,
   Plus,
   Search,
-  Star,
   Trash2,
   X,
 } from "lucide-react";
 import { api } from "../services/api";
 import { C, btnD, btnG, btnP, btnS, cardStyle, inp } from "../styles/theme";
 import type { Resource, User } from "../types";
-import { Avatar, Badge, EmptyState, FormField, Modal, ResourceCard, SectionHeader, StarRating, StatusBadge, Tabs } from "../components/ui";
+import { Badge, EmptyState, FormField, ResourceCard, SectionHeader, StarRating, StatusBadge, Tabs } from "../components/ui";
 
 interface BorrowRequestItem {
   requestId: string;
@@ -45,9 +42,6 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
   const [tab, setTab] = useState("browse");
   const [searchQ, setSearchQ] = useState("");
   const [catFilter, setCatFilter] = useState("All");
-  const [showHandover, setShowHandover] = useState(false);
-  const [showReview, setShowReview] = useState<LendingTransaction | null>(null);
-  const [showReport, setShowReport] = useState(false);
   const [newResource, setNewResource] = useState({
     title: "",
     category: "Book",
@@ -55,19 +49,20 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
     duration: "7",
     description: "",
   });
-  const [userRating, setUserRating] = useState(0);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const [allResources, setAllResources] = useState<Resource[]>([]);
   const [myResources, setMyResources] = useState<Resource[]>([]);
   const [borrowReqs, setBorrowReqs] = useState<BorrowRequestItem[]>([]);
   const [history, setHistory] = useState<LendingTransaction[]>([]);
 
+  // Poll all resource feeds so listings and request updates sync across accounts
   useEffect(() => {
     const fetchData = async () => {
       try {
         const queryParams: string[] = [];
         if (catFilter !== "All") queryParams.push(`category=${catFilter}`);
-        if (searchQ) queryParams.push(`q=${searchQ}`);
+        if (searchQ) queryParams.push(`q=${encodeURIComponent(searchQ)}`);
         const qs = queryParams.length > 0 ? `?${queryParams.join("&")}` : "";
 
         const [resRes, mineRes, reqsRes, histRes] = await Promise.all([
@@ -107,6 +102,7 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
 
   const cats = ["All", "Book", "Equipment", "Notes"];
 
+  // Toggle listing visibility between available and paused
   const toggleStatus = async (id: string) => {
     try {
       await api.patch(`/api/resources/${id}/toggle`, {});
@@ -118,6 +114,7 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
     }
   };
 
+  // Delete an owned listing
   const removeResource = async (id: string) => {
     try {
       await api.delete(`/api/resources/${id}`);
@@ -127,20 +124,24 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
     }
   };
 
+  // Create a new resource listing visible to all accounts
   const submitPosting = async () => {
-    if (!newResource.title) return alert("Title is required");
+    setFeedback(null);
+    if (!newResource.title.trim()) {
+      setFeedback({ type: "err", text: "Please enter a resource title." });
+      return;
+    }
     try {
       await api.post("/api/resources", {
         title: newResource.title,
         category: newResource.category,
-        condition: newResource.condition,
-        maxDays: parseInt(newResource.duration, 10),
         description: newResource.description,
       });
       setTab("myListings");
       setNewResource({ title: "", category: "Book", condition: "Good", duration: "7", description: "" });
-    } catch (err) {
-      console.error(err);
+      setFeedback({ type: "ok", text: "Resource posted and shared across campus." });
+    } catch (err: unknown) {
+      setFeedback({ type: "err", text: err instanceof Error ? err.message : "Failed to post resource" });
     }
   };
 
@@ -154,84 +155,32 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
 
   return (
     <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
-      {showHandover && (
-        <Modal title="Schedule Campus Handover" onClose={() => setShowHandover(false)}>
-          <FormField label="Meeting Location">
-            <input style={inp} defaultValue="Library Main Entrance" />
-          </FormField>
-          <FormField label="Date">
-            <input type="date" style={inp} defaultValue="2024-03-13" />
-          </FormField>
-          <FormField label="Time">
-            <input type="time" style={inp} defaultValue="14:00" />
-          </FormField>
-          <FormField label="Notes (optional)">
-            <input style={inp} placeholder="Any special instructions?" />
-          </FormField>
-          <button onClick={() => setShowHandover(false)} style={{ ...btnP, marginTop: 8, width: "100%", justifyContent: "center" }}>
-            <Calendar size={15} /> Confirm Handover
-          </button>
-        </Modal>
-      )}
-
-      {showReview && (
-        <Modal title="Rate & Review User" onClose={() => setShowReview(null)}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
-            <Avatar name={showReview.borrowerName} size={44} />
-            <div>
-              <p style={{ fontWeight: 700, color: C.tx, margin: 0 }}>{showReview.borrowerName}</p>
-              <p style={{ fontSize: 12, color: C.txM, margin: "3px 0 0" }}>Returned: {showReview.resourceTitle}</p>
-            </div>
-          </div>
-          <FormField label="Rating">
-            <div style={{ display: "flex", gap: 8 }}>
-              {[1, 2, 3, 4, 5].map((i) => (
-                <button key={i} onClick={() => setUserRating(i)} style={{ background: "none", border: "none", cursor: "pointer" }}>
-                  <Star size={28} fill={i <= userRating ? "#F59E0B" : "none"} color={i <= userRating ? "#F59E0B" : "#CBD5E1"} />
-                </button>
-              ))}
-            </div>
-          </FormField>
-          <FormField label="Comment">
-            <textarea style={{ ...inp, height: 80, resize: "none" }} placeholder="How was the experience?" />
-          </FormField>
-          <button onClick={() => setShowReview(null)} style={{ ...btnP, marginTop: 8, width: "100%", justifyContent: "center" }}>
-            <Star size={15} /> Submit Review
-          </button>
-        </Modal>
-      )}
-
-      {showReport && (
-        <Modal title="Report Overdue / Damaged Item" onClose={() => setShowReport(false)}>
-          <div style={{ padding: "12px 14px", background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, marginBottom: 16 }}>
-            <p style={{ color: "var(--danger-text)", fontSize: 13, margin: 0 }}>Filing a dispute will notify the admin team and the borrower.</p>
-          </div>
-          <FormField label="Issue Type">
-            <select style={inp}>
-              <option>Item returned damaged</option>
-              <option>Item not returned (overdue)</option>
-              <option>Wrong item returned</option>
-              <option>Other</option>
-            </select>
-          </FormField>
-          <FormField label="Description">
-            <textarea style={{ ...inp, height: 80, resize: "none" }} placeholder="Describe the issue in detail…" />
-          </FormField>
-          <button onClick={() => setShowReport(false)} style={{ ...btnD, marginTop: 8, width: "100%", justifyContent: "center" }}>
-            <Flag size={15} /> Submit Dispute
-          </button>
-        </Modal>
-      )}
-
       <SectionHeader title="Resources" subtitle="Lend and borrow campus resources" />
-      <Tabs tabs={tabs} active={tab} onSelect={setTab} />
+      <Tabs tabs={tabs} active={tab} onSelect={(t) => { setFeedback(null); setTab(t); }} />
+
+      {feedback && (
+        <div
+          style={{
+            marginBottom: 16,
+            padding: "10px 14px",
+            borderRadius: 6,
+            fontSize: 13,
+            fontWeight: 600,
+            background: feedback.type === "ok" ? C.successBg : C.dangerBg,
+            color: feedback.type === "ok" ? C.successText : C.dangerText,
+            border: `1px solid ${feedback.type === "ok" ? C.successBorder : C.dangerBorder}`,
+          }}
+        >
+          {feedback.text}
+        </div>
+      )}
 
       {tab === "browse" && (
         <div>
           <div style={{ display: "flex", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
             <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
               <Search size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
-              <input style={{ ...inp, paddingLeft: 36 }} placeholder="Search resources…" value={searchQ} onChange={(e) => setSearchQ(e.target.value)} />
+              <input style={{ ...inp, paddingLeft: 36 }} placeholder="Search resources..." value={searchQ} onChange={(e) => setSearchQ(e.target.value)} />
             </div>
             <select style={{ ...inp, width: 170 }} value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
               {cats.map((c) => (
@@ -246,14 +195,14 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                 resource={r}
                 actionEl={
                   <div style={{ display: "flex", gap: 8 }}>
-                    {r.status === "available" && (
+                    {r.status === "available" && r.ownerId !== _user?.userId && (
                       <button
                         onClick={async () => {
                           try {
                             await api.post(`/api/resources/${r.resourceId}/borrow`, {});
-                            alert("Borrow request sent!");
+                            setFeedback({ type: "ok", text: `Borrow request sent for "${r.title}".` });
                           } catch (err: unknown) {
-                            alert("Error: " + (err instanceof Error ? err.message : "Borrow failed"));
+                            setFeedback({ type: "err", text: err instanceof Error ? err.message : "Borrow failed" });
                           }
                         }}
                         style={{ ...btnP, padding: "7px 14px", fontSize: 12 }}
@@ -262,7 +211,7 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                       </button>
                     )}
                     <button style={{ ...btnS, padding: "7px 12px", fontSize: 12 }}>
-                      <MessageSquare size={14} /> Contact
+                      <MessageSquare size={14} /> Contact Owner
                     </button>
                   </div>
                 }
@@ -323,13 +272,13 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                 style={{ ...inp, height: 80, resize: "none" }}
                 value={newResource.description}
                 onChange={(e) => setNewResource((r) => ({ ...r, description: e.target.value }))}
-                placeholder="Describe the item…"
+                placeholder="Describe the item..."
               />
             </FormField>
             <FormField label="Upload Image (optional)">
-              <div style={{ border: `1px dashed ${C.borderLight}`, borderRadius: 8, padding: "22px 16px", textAlign: "center", background: C.base, cursor: "pointer" }}>
+              <div style={{ border: `1px dashed ${C.borderLight}`, borderRadius: 8, padding: "22px 16px", textAlign: "center", background: C.base }}>
                 <Image size={22} color={C.txM} style={{ marginBottom: 6 }} />
-                <p style={{ color: C.txM, fontSize: 13, margin: 0 }}>Click or drag to upload an image</p>
+                <p style={{ color: C.txM, fontSize: 13, margin: 0 }}>Optional image reference</p>
               </div>
             </FormField>
             <button onClick={submitPosting} style={{ ...btnP, marginTop: 4 }}>
@@ -367,9 +316,6 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                 <div style={{ display: "flex", gap: 8 }}>
                   <button onClick={() => toggleStatus(r.resourceId)} style={{ ...btnS, padding: "6px 12px", fontSize: 12 }}>
                     {r.status === "paused" ? <><Play size={13} /> Resume</> : <><Pause size={13} /> Pause</>}
-                  </button>
-                  <button style={{ ...btnS, padding: "6px 10px", fontSize: 12 }} aria-label="Edit listing">
-                    <Edit size={13} />
                   </button>
                   <button onClick={() => removeResource(r.resourceId)} style={{ ...btnD, padding: "6px 10px", fontSize: 12 }} aria-label="Delete listing">
                     <Trash2 size={13} />
@@ -476,7 +422,7 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                     <td style={{ padding: "14px 16px", fontWeight: 700, fontSize: 13, color: C.tx }}>{h.resourceTitle}</td>
                     <td style={{ padding: "14px 16px", fontSize: 13, color: C.txS }}>{h.borrowerName}</td>
                     <td className="tabular-nums" style={{ padding: "14px 16px", fontSize: 12, color: C.txM }}>
-                      {h.startDate} → {h.returnDate || "Active"}
+                      {h.startDate} to {h.returnDate || "Active"}
                     </td>
                     <td style={{ padding: "14px 16px" }}>
                       <StatusBadge status={h.status} />

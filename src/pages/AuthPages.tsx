@@ -20,6 +20,7 @@ import { api, setToken } from "../services/api";
 import { C, btnBrand, btnP, btnS, inp } from "../styles/theme";
 import type { AuthPageProps } from "../types";
 import { FormField } from "../components/ui";
+import { LegalModal } from "../components/ui/LegalModals";
 
 export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
   const [email, setEmail] = useState("l240690@lhr.nu.edu.pk");
@@ -27,6 +28,7 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [legalModal, setLegalModal] = useState<"privacy" | "terms" | null>(null);
 
   const handleLogin = async (role: string) => {
     setLoading(true);
@@ -63,6 +65,7 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
 
   return (
     <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+      <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
       <div style={{ width: "100%", maxWidth: 420 }}>
         <div style={{ textAlign: "center", marginBottom: 28 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
@@ -151,6 +154,20 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
             <button onClick={() => onNavigate("register")} style={{ background: "none", border: "none", color: C.brand, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
               Register here
             </button>
+            <div style={{ display: "flex", justifyContent: "center", gap: 14, marginTop: 12 }}>
+              <button
+                onClick={() => setLegalModal("privacy")}
+                style={{ background: "none", border: "none", padding: 0, color: C.txM, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}
+              >
+                Privacy Policy
+              </button>
+              <button
+                onClick={() => setLegalModal("terms")}
+                style={{ background: "none", border: "none", padding: 0, color: C.txM, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}
+              >
+                Terms & Conditions
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -180,6 +197,7 @@ export function AdminLoginPage({ onLogin, onNavigate }: AuthPageProps) {
 
   return (
     <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+      <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
       <div style={{ width: "100%", maxWidth: 420 }}>
         <div style={{ textAlign: "center", marginBottom: 28 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
@@ -212,7 +230,7 @@ export function AdminLoginPage({ onLogin, onNavigate }: AuthPageProps) {
             style={{ ...btnBrand, width: "100%", justifyContent: "center", marginBottom: 14 }}
             disabled={loading}
           >
-            {loading ? "Authenticating..." : "Login"}
+            {loading ? "Authenticating..." : "Sign In to Admin Portal"}
           </button>
           <button onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.txM, fontSize: 13, fontWeight: 600, cursor: "pointer", width: "100%" }}>
             Return to Student Portal
@@ -306,7 +324,7 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
           {step === 1 ? (
             <>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Create account</h2>
-              <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Step 1 of 2 – Personal info</p>
+              <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Step 1 of 2: Personal info</p>
               <FormField label="Full Name">
                 <div style={{ position: "relative" }}>
                   <UserIcon size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
@@ -332,7 +350,7 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
           ) : (
             <>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Academic details</h2>
-              <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Step 2 of 2 – Verify your student status</p>
+              <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Step 2 of 2: Verify your student status</p>
               <FormField label="Department">
                 <div style={{ position: "relative" }}>
                   <Building size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />

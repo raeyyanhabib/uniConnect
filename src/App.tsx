@@ -145,8 +145,8 @@ export default function App() {
   const pageComponents: Record<string, React.ReactNode> = {
     dashboard: <DashboardPage user={currentUser} onNavigate={handleNavigate} />,
     studyPartners: <StudyPartnersPage onNavigate={handleNavigate} />,
-    studyGroups: <StudyGroupsPage />,
-    resources: <ResourcesPage />,
+    studyGroups: <StudyGroupsPage user={currentUser} />,
+    resources: <ResourcesPage user={currentUser} />,
     messages: <MessagesPage onRefreshBadges={refreshUnreadCounts} />,
     notifications: <NotificationsPage onRefreshBadges={refreshUnreadCounts} />,
     lostFound: <LostFoundPage />,
@@ -164,7 +164,7 @@ export default function App() {
       onNavigate={handleNavigate}
       isAdmin={isAdmin}
       unreadMessages={unreadMessages}
-      unreadNotifications={unreadNotifications}
+      unreadNotifications={currentPage === "notifications" ? 0 : unreadNotifications}
       theme={theme}
       onToggleTheme={toggleTheme}
     >
