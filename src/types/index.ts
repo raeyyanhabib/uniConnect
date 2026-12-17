@@ -3,6 +3,7 @@ import type React from "react";
 export interface User {
   userId: string;
   name: string;
+  username?: string;
   email: string;
   department?: string;
   semester?: number | string;

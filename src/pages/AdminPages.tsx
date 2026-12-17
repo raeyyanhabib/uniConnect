@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Activity, CheckCircle, ChevronRight, Flag, Layers, Package, Search, Trash2, UserCheck, UserX, Users } from "lucide-react";
+import { Activity, Check, CheckCircle, ChevronRight, Flag, Layers, Megaphone, Package, Search, Trash2, UserCheck, UserX, Users, X } from "lucide-react";
 import { api } from "../services/api";
-import { C, btnD, btnG, btnS, cardStyle, inp } from "../styles/theme";
-import { Avatar, Badge, SectionHeader, StatCard, StatusBadge } from "../components/ui";
+import { C, btnD, btnG, btnP, btnS, cardStyle, inp } from "../styles/theme";
+import { Avatar, Badge, EmptyState, FormField, SectionHeader, StatCard, StatusBadge } from "../components/ui";
 
 interface AdminDashboardData {
   totalUsers: number;
@@ -34,7 +34,7 @@ export function AdminDashboardPage({ onNavigate }: { onNavigate: (page: string) 
     <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
       <div style={{ marginBottom: 24 }}>
         <h2 style={{ fontSize: 22, fontWeight: 700, color: C.tx, margin: 0 }}>Admin Dashboard</h2>
-        <p style={{ color: C.txM, fontSize: 14, marginTop: 4 }}>Platform health & management overview</p>
+        <p style={{ color: C.txM, fontSize: 14, marginTop: 4 }}>Platform health and moderation overview</p>
       </div>
       <div style={{ display: "flex", gap: 16, marginBottom: 24, flexWrap: "wrap" }}>
         {stats.map((s) => (
@@ -47,6 +47,7 @@ export function AdminDashboardPage({ onNavigate }: { onNavigate: (page: string) 
             <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: 0 }}>Pending Actions</h3>
           </div>
           {[
+            { label: "Society events awaiting verification", count: "Review", color: "var(--brand-primary)", bg: "var(--brand-tint)", page: "adminNewsEvents" },
             { label: "User reports awaiting review", count: data?.pendingReports ?? 0, color: "var(--danger-text)", bg: "var(--danger-bg)", page: "adminReports" },
             { label: "Flagged resource listings", count: data?.flaggedResources ?? 0, color: "var(--warning-text)", bg: "var(--warning-bg)", page: "adminResources" },
             { label: "Inactive or blocked accounts", count: data ? Math.max(0, data.totalUsers - data.activeUsers) : 0, color: "var(--brand-primary)", bg: "var(--brand-tint)", page: "adminUsers" },
@@ -70,7 +71,6 @@ export function AdminDashboardPage({ onNavigate }: { onNavigate: (page: string) 
                 textAlign: "left",
               }}
             >
-              <div style={{ width: 8, height: 8, borderRadius: "50%", background: a.color, flexShrink: 0 }} />
               <span style={{ flex: 1 }}>{a.label}</span>
               <span className="tabular-nums" style={{ background: a.bg, color: a.color, borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 700 }}>
                 {a.count}
@@ -93,12 +93,230 @@ export function AdminDashboardPage({ onNavigate }: { onNavigate: (page: string) 
                 <span className="tabular-nums" style={{ fontSize: 13, fontWeight: 700, color: C.tx }}>{s.value}</span>
               </div>
               <div style={{ height: 6, background: "#E2E8F0", borderRadius: 3 }}>
-                <div style={{ height: "100%", width: `${s.pct}%`, background: s.color, borderRadius: 3, transition: "width 0.6s ease" }} />
+                <div style={{ height: "100%", width: `${s.pct}%`, background: s.color, borderRadius: 3, transition: "width 0.3s ease" }} />
               </div>
             </div>
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+interface PendingNewsEvent {
+  id: string;
+  title: string;
+  societyName: string;
+  type: "news" | "event";
+  description: string;
+  eventTimings: string;
+  venue: string;
+  proofNote: string;
+  submittedBy: string;
+  createdAt: string;
+}
+
+export function AdminNewsEventsPage() {
+  const [pending, setPending] = useState<PendingNewsEvent[]>([]);
+  const [published, setPublished] = useState<PendingNewsEvent[]>([]);
+  const [form, setForm] = useState({
+    title: "",
+    societyName: "",
+    type: "news",
+    eventTimings: "",
+    venue: "",
+    description: "",
+  });
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  const loadAll = () => {
+    Promise.all([api.get("/api/news-events/pending"), api.get("/api/news-events")])
+      .then(([pendRes, pubRes]) => {
+        setPending(pendRes);
+        setPublished(pubRes);
+      })
+      .catch(console.error);
+  };
+
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  // Admin directly publishes official election results or university news across all dashboards
+  const publishOfficial = async () => {
+    setFeedback(null);
+    try {
+      await api.post("/api/news-events", form);
+      setForm({ title: "", societyName: "", type: "news", eventTimings: "", venue: "", description: "" });
+      setFeedback({ type: "ok", text: "Published across all student dashboards." });
+      loadAll();
+    } catch (err: unknown) {
+      setFeedback({ type: "err", text: err instanceof Error ? err.message : "Failed to publish" });
+    }
+  };
+
+  // Review a society president submission (approve publishes globally, reject notifies submitter)
+  const reviewItem = async (id: string, action: "approve" | "reject") => {
+    setFeedback(null);
+    try {
+      await api.put(`/api/news-events/${id}/review`, { action });
+      setPending((items) => items.filter((i) => i.id !== id));
+      setFeedback({
+        type: "ok",
+        text: action === "approve" ? "Event approved and published to student dashboards." : "Submission rejected.",
+      });
+      loadAll();
+    } catch (err: unknown) {
+      setFeedback({ type: "err", text: err instanceof Error ? err.message : "Review failed" });
+    }
+  };
+
+  return (
+    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
+      <SectionHeader
+        title="University News & Society Events"
+        subtitle="Publish official announcements or verify society president event submissions"
+      />
+
+      {feedback && (
+        <div
+          style={{
+            marginBottom: 16,
+            padding: "10px 14px",
+            borderRadius: 6,
+            fontSize: 13,
+            fontWeight: 600,
+            background: feedback.type === "ok" ? C.successBg : C.dangerBg,
+            color: feedback.type === "ok" ? C.successText : C.dangerText,
+            border: `1px solid ${feedback.type === "ok" ? C.successBorder : C.dangerBorder}`,
+          }}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      <div className="uc-split">
+        {/* Publish Official News / Election Announcement */}
+        <div style={cardStyle()}>
+          <h3 style={{ fontSize: 16, fontWeight: 700, color: C.tx, margin: "0 0 16px" }}>
+            Publish Official News or Society Election
+          </h3>
+          <FormField label="Headline">
+            <input
+              style={inp}
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              placeholder="e.g. IEEE Society President Elected"
+            />
+          </FormField>
+          <div className="uc-grid-2">
+            <FormField label="Society or Office Name">
+              <input
+                style={inp}
+                value={form.societyName}
+                onChange={(e) => setForm((f) => ({ ...f, societyName: e.target.value }))}
+                placeholder="e.g. Student Affairs"
+              />
+            </FormField>
+            <FormField label="Category">
+              <select
+                style={inp}
+                value={form.type}
+                onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
+              >
+                <option value="news">Official News</option>
+                <option value="event">University Event</option>
+              </select>
+            </FormField>
+          </div>
+          <div className="uc-grid-2">
+            <FormField label="Timings (optional)">
+              <input
+                style={inp}
+                value={form.eventTimings}
+                onChange={(e) => setForm((f) => ({ ...f, eventTimings: e.target.value }))}
+                placeholder="e.g. Effective Dec 20, 2026"
+              />
+            </FormField>
+            <FormField label="Venue (optional)">
+              <input
+                style={inp}
+                value={form.venue}
+                onChange={(e) => setForm((f) => ({ ...f, venue: e.target.value }))}
+                placeholder="e.g. Main Auditorium"
+              />
+            </FormField>
+          </div>
+          <FormField label="Announcement Details">
+            <textarea
+              style={{ ...inp, height: 80, resize: "vertical" }}
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+              placeholder="Share elected president name, timings, and venue details..."
+            />
+          </FormField>
+          <button onClick={publishOfficial} style={{ ...btnP, width: "100%", justifyContent: "center" }}>
+            <Megaphone size={15} /> Publish to All Student Dashboards
+          </button>
+        </div>
+
+        {/* Pending Proof Verification Queue */}
+        <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
+          <div style={{ padding: "16px 20px", borderBottom: `1px solid ${C.border}`, display: "flex", justifyContent: "space-between" }}>
+            <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: 0 }}>Pending President Verification</h3>
+            <span className="tabular-nums" style={{ fontSize: 12, color: C.txM }}>{pending.length} pending</span>
+          </div>
+          {pending.length === 0 ? (
+            <EmptyState icon={CheckCircle} title="No pending submissions" subtitle="All society submissions have been reviewed." />
+          ) : (
+            pending.map((item, idx) => (
+              <div key={item.id} style={{ padding: "16px 20px", borderTop: idx > 0 ? `1px solid ${C.border}` : "none" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, marginBottom: 6 }}>
+                  <p style={{ fontWeight: 700, fontSize: 14, color: C.tx, margin: 0 }}>{item.title}</p>
+                  <StatusBadge status="pending" />
+                </div>
+                <p style={{ fontSize: 12, fontWeight: 600, color: C.brand, margin: "0 0 6px" }}>
+                  {item.societyName} (submitted by {item.submittedBy})
+                </p>
+                <p style={{ fontSize: 13, color: C.txS, margin: "0 0 8px", lineHeight: 1.5 }}>{item.description}</p>
+                {(item.eventTimings || item.venue) && (
+                  <p style={{ fontSize: 12, color: C.txM, margin: "0 0 8px" }}>
+                    {[item.eventTimings, item.venue].filter(Boolean).join(" at ")}
+                  </p>
+                )}
+                <div style={{ padding: "8px 10px", background: C.base, border: `1px solid ${C.border}`, borderRadius: 6, fontSize: 12, color: C.txS, marginBottom: 12 }}>
+                  <strong>Verification Proof:</strong> {item.proofNote}
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button onClick={() => reviewItem(item.id, "approve")} style={btnG}>
+                    <Check size={14} /> Approve and Publish
+                  </button>
+                  <button onClick={() => reviewItem(item.id, "reject")} style={btnD}>
+                    <X size={14} /> Reject
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      {published.length > 0 && (
+        <div style={{ ...cardStyle({ padding: 0, overflow: "hidden", marginTop: 20 }) }}>
+          <div style={{ padding: "14px 20px", borderBottom: `1px solid ${C.border}` }}>
+            <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: 0 }}>Published Feed ({published.length})</h3>
+          </div>
+          {published.map((item, idx) => (
+            <div key={item.id} style={{ padding: "12px 20px", borderTop: idx > 0 ? `1px solid ${C.border}` : "none", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+              <div>
+                <p style={{ margin: 0, fontWeight: 700, fontSize: 13, color: C.tx }}>{item.title}</p>
+                <p style={{ margin: "2px 0 0", fontSize: 12, color: C.txM }}>{item.societyName}</p>
+              </div>
+              <StatusBadge status="approved" />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -138,7 +356,7 @@ export function AdminUsersPage() {
       <SectionHeader title="Manage Users" subtitle="Block, unblock, and monitor student accounts" />
       <div style={{ position: "relative", maxWidth: 400, marginBottom: 20 }}>
         <Search size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
-        <input style={{ ...inp, paddingLeft: 34 }} placeholder="Search users…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input style={{ ...inp, paddingLeft: 34 }} placeholder="Search users..." value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       <div style={cardStyle({ padding: 0, overflowX: "auto" })}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -147,7 +365,7 @@ export function AdminUsersPage() {
               {["User", "Department", "Status", "Joined", "Reports", "Actions"].map((h) => (
                 <th
                   key={h}
-                  style={{ padding: "12px 16px", textAlign: "left", fontSize: 11, fontWeight: 700, color: C.txM, textTransform: "uppercase", letterSpacing: "0.05em" }}
+                  style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, fontWeight: 700, color: C.txM }}
                 >
                   {h}
                 </th>
@@ -173,7 +391,7 @@ export function AdminUsersPage() {
                 <td className="tabular-nums" style={{ padding: "12px 16px", fontSize: 13, color: C.txM }}>
                   {new Date(u.createdAt).toLocaleDateString()}
                 </td>
-                <td style={{ padding: "12px 16px", color: C.txM, fontSize: 13 }}>-</td>
+                <td style={{ padding: "12px 16px", color: C.txM, fontSize: 13 }}>0</td>
                 <td style={{ padding: "12px 16px" }}>
                   <button
                     onClick={() => toggleBlock(u.id)}
@@ -230,7 +448,6 @@ export function AdminResourcesPage() {
               gap: 12,
               padding: "16px 20px",
               borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
-              borderLeft: `3px solid ${r.reportCount > 0 ? "#DC2626" : "#059669"}`,
               flexWrap: "wrap",
             }}
           >
@@ -240,9 +457,9 @@ export function AdminResourcesPage() {
                 <StatusBadge status={r.status} />
               </div>
               <p style={{ fontSize: 13, color: C.txM, margin: 0 }}>
-                by {r.ownerName} · {r.category}
+                Listed by {r.ownerName} ({r.category})
               </p>
-              {r.reportCount > 0 && <p style={{ fontSize: 12, color: "#DC2626", fontWeight: 600, margin: "4px 0 0" }}>Reported {r.reportCount} times</p>}
+              {r.reportCount > 0 && <p style={{ fontSize: 12, color: C.dangerText, fontWeight: 600, margin: "4px 0 0" }}>Reported {r.reportCount} times</p>}
             </div>
             <button onClick={() => removeItem(r.id)} style={btnD}>
               <Trash2 size={14} /> Remove
@@ -284,44 +501,48 @@ export function AdminReportsPage() {
     <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
       <SectionHeader title="Platform Reports" subtitle="Review and resolve user-submitted reports" />
       <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
-        {reports.map((r, idx) => (
-          <div
-            key={r.id}
-            style={{
-              padding: "16px 20px",
-              borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
-              <div>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
-                  <Badge label={r.type} color="var(--brand-primary)" bg="var(--brand-tint)" />
-                  <StatusBadge status={r.status} />
+        {reports.length === 0 ? (
+          <EmptyState icon={Flag} title="No open reports" subtitle="Submitted user and resource reports will appear here." />
+        ) : (
+          reports.map((r, idx) => (
+            <div
+              key={r.id}
+              style={{
+                padding: "16px 20px",
+                borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
+                <div>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
+                    <Badge label={r.type} color="var(--brand-primary)" bg="var(--brand-tint)" />
+                    <StatusBadge status={r.status} />
+                  </div>
+                  <p style={{ fontWeight: 600, color: C.tx, margin: "0 0 4px" }}>{r.description}</p>
+                  <p style={{ fontSize: 13, color: C.txM, margin: 0 }}>
+                    Reported: <strong style={{ color: C.tx }}>{r.reportedName}</strong>, submitted by {r.reporterName} on{" "}
+                    {new Date(r.createdAt).toLocaleDateString()}
+                  </p>
                 </div>
-                <p style={{ fontWeight: 600, color: C.tx, margin: "0 0 4px" }}>{r.description}</p>
-                <p style={{ fontSize: 13, color: C.txM, margin: 0 }}>
-                  Reported: <strong style={{ color: C.tx }}>{r.reportedName}</strong> · By: {r.reporterName} ·{" "}
-                  {new Date(r.createdAt).toLocaleDateString()}
-                </p>
               </div>
-            </div>
-            {r.status !== "resolved" && (
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {r.status === "pending" && (
-                  <button onClick={() => updateStatus(r.id, "investigating")} style={btnS}>
-                    <Activity size={14} /> Start Investigation
+              {r.status !== "resolved" && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {r.status === "pending" && (
+                    <button onClick={() => updateStatus(r.id, "investigating")} style={btnS}>
+                      <Activity size={14} /> Start Investigation
+                    </button>
+                  )}
+                  <button onClick={() => updateStatus(r.id, "resolved")} style={btnG}>
+                    <CheckCircle size={14} /> Mark Resolved
                   </button>
-                )}
-                <button onClick={() => updateStatus(r.id, "resolved")} style={btnG}>
-                  <CheckCircle size={14} /> Mark Resolved
-                </button>
-                <button onClick={() => updateStatus(r.id, "escalated")} style={btnD}>
-                  <Flag size={14} /> Escalate
-                </button>
-              </div>
-            )}
-          </div>
-        ))}
+                  <button onClick={() => updateStatus(r.id, "escalated")} style={btnD}>
+                    <Flag size={14} /> Escalate
+                  </button>
+                </div>
+              )}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

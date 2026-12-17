@@ -8,7 +8,12 @@ const router = express.Router();
 const prisma = new PrismaClient();
 
 const updateProfileSchema = z.object({
-  displayName: z.string().trim().min(2).max(80).optional(),
+  displayName: z.string().trim().min(2, 'Display name must be at least 2 characters').max(80).optional(),
+  username: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z0-9_.-]{3,30}$/, 'Username must be 3-30 characters (letters, numbers, _, ., -)')
+    .optional(),
   bio: z.string().trim().max(400).optional(),
   department: z.string().trim().max(80).optional(),
   semester: z.union([z.string(), z.number()]).optional(),
@@ -54,6 +59,7 @@ router.get('/me', async (req, res) => {
       id: user.id,
       userId: user.id,
       name: user.displayName,
+      username: user.username || '',
       email: user.email,
       department: user.department,
       semester: user.semester,
@@ -80,9 +86,19 @@ router.put('/me', async (req, res) => {
       return res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors });
     }
 
-    const { displayName, bio, department, semester, privacyHideProfile } = parsed.data;
+    const { displayName, username, bio, department, semester, privacyHideProfile } = parsed.data;
     const data = {};
     if (displayName !== undefined) data.displayName = displayName;
+    if (username !== undefined) {
+      const normalizedUsername = username.toLowerCase();
+      const taken = await prisma.user.findFirst({
+        where: { username: normalizedUsername, id: { not: req.user.id } }
+      });
+      if (taken) {
+        return res.status(400).json({ error: 'Username is already taken' });
+      }
+      data.username = normalizedUsername;
+    }
     if (bio !== undefined) data.bio = bio;
     if (department !== undefined) data.department = department;
     if (semester !== undefined) data.semester = String(semester);
@@ -97,6 +113,7 @@ router.put('/me', async (req, res) => {
       id: updated.id,
       userId: updated.id,
       name: updated.displayName,
+      username: updated.username || '',
       email: updated.email,
       department: updated.department,
       semester: updated.semester,

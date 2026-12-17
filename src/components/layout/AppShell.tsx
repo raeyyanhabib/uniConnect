@@ -3,12 +3,12 @@ import { useState } from "react";
 import {
   BarChart2,
   Bell,
-  BookOpen,
   Flag,
   Home,
   Layers,
   LogOut,
   MapPin,
+  Megaphone,
   Menu,
   MessageSquare,
   Moon,
@@ -69,6 +69,7 @@ const adminNavGroups: NavGroup[] = [
     label: "Administration",
     items: [
       { id: "adminDashboard", label: "Dashboard", icon: BarChart2 },
+      { id: "adminNewsEvents", label: "News & Events", icon: Megaphone },
       { id: "adminUsers", label: "Manage Users", icon: UserCheck },
       { id: "adminResources", label: "Resource Listings", icon: Package },
       { id: "adminReports", label: "Platform Reports", icon: Flag },
@@ -122,24 +123,9 @@ function Sidebar({
           justifyContent: "space-between",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              background: C.brand,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <BookOpen size={16} color="#FFFFFF" />
-          </div>
-          <span style={{ fontWeight: 800, fontSize: 17, color: C.tx, letterSpacing: "-0.02em" }}>
-            UniConnect
-          </span>
-        </div>
+        <span style={{ fontWeight: 800, fontSize: 18, color: C.tx, letterSpacing: "-0.02em" }}>
+          UniConnect
+        </span>
         <button
           className="uc-mobile-menu-btn"
           onClick={onCloseMobile}
@@ -154,11 +140,9 @@ function Sidebar({
           <div key={group.label} style={{ marginBottom: 20 }}>
             <p
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 700,
                 color: C.txM,
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
                 padding: "0 10px",
                 margin: "0 0 6px",
               }}
@@ -313,6 +297,7 @@ function TopBar({
     lostFound: "Lost & Found",
     profile: "Profile",
     adminDashboard: "Admin Dashboard",
+    adminNewsEvents: "University News & Events",
     adminUsers: "Manage Users",
     adminResources: "Resource Listings",
     adminReports: "Platform Reports",
@@ -446,7 +431,9 @@ function TopBar({
           <Avatar name={user.name} size={32} />
           <div style={{ textAlign: "left" }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: C.tx, margin: 0 }}>{user.name}</p>
-            <p style={{ fontSize: 11, color: C.txM, margin: 0 }}>{user.department || user.role}</p>
+            <p style={{ fontSize: 11, color: C.txM, margin: 0 }}>
+              {user.username ? `@${user.username}` : user.department || user.role}
+            </p>
           </div>
         </button>
       </div>

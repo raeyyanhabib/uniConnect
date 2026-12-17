@@ -76,6 +76,7 @@ enum ReportTargetType {
 model User {
   id                 String    @id @default(cuid())
   email              String    @unique
+  username           String?   @unique
   passwordHash       String
   displayName        String
   department         String?
@@ -108,6 +109,7 @@ model User {
   events               UserEvent[]
   conversations1       Conversation[]      @relation("User1Conversations")
   conversations2       Conversation[]      @relation("User2Conversations")
+  campusNewsEvents     CampusNewsEvent[]
 }
 
 model PartnerRequest {
@@ -265,4 +267,30 @@ model UserEvent {
   eventDate   DateTime
   createdAt   DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id])
+}
+
+enum NewsEventType {
+  news
+  event
+}
+
+enum NewsEventStatus {
+  pending
+  published
+  rejected
+}
+
+model CampusNewsEvent {
+  id            String          @id @default(cuid())
+  title         String
+  societyName   String
+  type          NewsEventType   @default(event)
+  description   String
+  eventTimings  String?
+  venue         String?
+  proofNote     String?
+  status        NewsEventStatus @default(pending)
+  submittedById String
+  createdAt     DateTime        @default(now())
+  submittedBy   User            @relation(fields: [submittedById], references: [id])
 }

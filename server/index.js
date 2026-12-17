@@ -17,6 +17,7 @@ import partnerRoutes from './routes/partnerRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import lostFoundRoutes from './routes/lostFoundRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import newsEventRoutes from './routes/newsEventRoutes.js';
 import { createRateLimiter } from './middleware/rateLimit.js';
 import { startBackgroundJobs } from './services/backgroundJobs.js';
 
@@ -93,6 +94,7 @@ app.use('/api/partners', partnerRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/lost-found', lostFoundRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/news-events', newsEventRoutes);
 
 app.get('/api/health', async (req, res) => {
   let dbStatus = 'UP';

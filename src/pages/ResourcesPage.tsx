@@ -177,6 +177,9 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
 
       {tab === "browse" && (
         <div>
+          <p style={{ fontSize: 13, color: C.txM, margin: "0 0 14px" }}>
+            Listings display student names and campus handles only. Personal email and contact details stay private during exchanges.
+          </p>
           <div style={{ display: "flex", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
             <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
               <Search size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
@@ -348,7 +351,7 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                 <div>
                   <p style={{ fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>{req.resource.title}</p>
                   <p style={{ fontSize: 13, color: C.txM, margin: 0 }}>
-                    Requested by <strong style={{ color: C.tx }}>{req.requester.name}</strong> · {req.requestedDuration} days · {req.requestDate}
+                    Requested by <strong style={{ color: C.tx }}>{req.requester.name}</strong> for {req.requestedDuration} days on {req.requestDate}
                   </p>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -404,11 +407,9 @@ export function ResourcesPage({ user: _user }: { user?: User | null }) {
                       style={{
                         padding: "12px 16px",
                         textAlign: "left",
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: 700,
                         color: C.txM,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
                       }}
                     >
                       {h}

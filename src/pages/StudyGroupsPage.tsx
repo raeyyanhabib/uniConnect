@@ -212,7 +212,7 @@ export function StudyGroupsPage({ user }: { user?: User | null }) {
                 >
                   <p style={{ fontSize: 13, color: C.tx, margin: "0 0 6px", lineHeight: 1.5 }}>{a.content}</p>
                   <p style={{ fontSize: 11, color: C.txM, margin: 0 }}>
-                    {a.authorName} · {new Date(a.createdAt).toLocaleDateString()}
+                    {a.authorName} ({new Date(a.createdAt).toLocaleDateString()})
                   </p>
                 </div>
               ))

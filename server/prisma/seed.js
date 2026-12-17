@@ -11,6 +11,7 @@ async function main() {
   console.log('Seeding UniConnect database...');
 
   // Clean existing data in FK-safe order
+  await prisma.campusNewsEvent.deleteMany();
   await prisma.notification.deleteMany();
   await prisma.message.deleteMany();
   await prisma.conversation.deleteMany();
@@ -30,8 +31,9 @@ async function main() {
   const u0690 = await prisma.user.create({
     data: {
       email: 'l240690@lhr.nu.edu.pk',
+      username: 'raeyyan',
       passwordHash,
-      displayName: 'Rayan Habib',
+      displayName: 'Raeyyan Habib',
       department: 'Computer Science',
       semester: '4th',
       bio: 'Algorithms, systems design, and late-night lab prep.',
@@ -44,6 +46,7 @@ async function main() {
   const u0555 = await prisma.user.create({
     data: {
       email: 'l240555@lhr.nu.edu.pk',
+      username: 'abdulrehman',
       passwordHash,
       displayName: 'Abdul Rehman Ahmed',
       department: 'Computer Science',
@@ -58,6 +61,7 @@ async function main() {
   const u0651 = await prisma.user.create({
     data: {
       email: 'l240651@lhr.nu.edu.pk',
+      username: 'rohan',
       passwordHash,
       displayName: 'Rohan Sukhera',
       department: 'Software Engineering',
@@ -72,6 +76,7 @@ async function main() {
   const u0981 = await prisma.user.create({
     data: {
       email: 'l240981@lhr.nu.edu.pk',
+      username: 'ahmed',
       passwordHash,
       displayName: 'Ahmed Ibrahim',
       department: 'Data Science',
@@ -86,6 +91,7 @@ async function main() {
   const u8788 = await prisma.user.create({
     data: {
       email: 'l248788@lhr.nu.edu.pk',
+      username: 'faizan',
       passwordHash,
       displayName: 'Faizan Ashraf',
       department: 'Artificial Intelligence',
@@ -98,9 +104,10 @@ async function main() {
   });
 
   // Admin account for Admin Portal
-  await prisma.user.create({
+  const adminUser = await prisma.user.create({
     data: {
       email: 'admin@university.edu',
+      username: 'campus_admin',
       passwordHash,
       displayName: 'Campus Admin',
       department: 'Administration',
@@ -122,7 +129,7 @@ async function main() {
     ]
   });
 
-  // Study Group with a subset of the seeded accounts (Rayan, Abdul Rehman, Rohan, Ahmed)
+  // Study Group with a subset of the seeded accounts (Raeyyan, Abdul Rehman, Rohan, Ahmed)
   await prisma.studyGroup.create({
     data: {
       name: 'CS2004 Database & Algo Squad',
@@ -246,8 +253,47 @@ async function main() {
     }
   });
 
+  // University News & Society Events (published + 1 pending submission with president proof)
+  await prisma.campusNewsEvent.createMany({
+    data: [
+      {
+        title: 'ACM Student Chapter President Election Result',
+        societyName: 'ACM FAST Lahore',
+        type: 'news',
+        description: 'Student Affairs has verified the election results. Rohan Sukhera takes office as ACM Society President for the 2026-27 term.',
+        eventTimings: 'Effective Dec 18, 2026',
+        venue: 'CS Block Notice Board',
+        proofNote: 'Verified by Student Affairs Office memo #SA-2026-14',
+        status: 'published',
+        submittedById: adminUser.id
+      },
+      {
+        title: 'Systems & Competitive Programming Workshop',
+        societyName: 'FAST Computing Society',
+        type: 'event',
+        description: 'Hands-on session covering graph algorithms, dynamic programming, and mock ICPC problem sets for L24 and L25 batches.',
+        eventTimings: 'Friday, Dec 19, 2:30 PM - 4:30 PM',
+        venue: 'CS Auditorium',
+        proofNote: 'Approved Society Event Form #FCS-19',
+        status: 'published',
+        submittedById: u0555.id
+      },
+      {
+        title: 'AI Research & Vision Lab Open House',
+        societyName: 'AI & Robotics Society',
+        type: 'event',
+        description: 'Faculty and senior thesis demos on computer vision, local LLMs, and robotics.',
+        eventTimings: 'Monday, Dec 22, 1:00 PM - 3:00 PM',
+        venue: 'Seminar Hall B',
+        proofNote: 'President ID #L24-8788, Faculty Advisor Dr. Tariq signed approval letter attached.',
+        status: 'pending',
+        submittedById: u8788.id
+      }
+    ]
+  });
+
   console.log('Database seeded successfully with 5 student accounts + admin (password: 128)!');
-  console.log(' - l240690@lhr.nu.edu.pk (Rayan Habib)');
+  console.log(' - l240690@lhr.nu.edu.pk (Raeyyan Habib)');
   console.log(' - l240555@lhr.nu.edu.pk (Abdul Rehman Ahmed)');
   console.log(' - l240651@lhr.nu.edu.pk (Rohan Sukhera)');
   console.log(' - l240981@lhr.nu.edu.pk (Ahmed Ibrahim)');

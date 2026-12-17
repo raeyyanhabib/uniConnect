@@ -169,7 +169,7 @@ export function MessagesPage({ onRefreshBadges }: { onRefreshBadges?: () => void
         <div style={{ flex: 1, overflowY: "auto" }}>
           {partners.filter((p) => !convos.some((c) => c.participant.name === p.name)).length > 0 && (
             <div style={{ padding: "14px 16px", borderBottom: `1px solid ${C.border}` }}>
-              <p style={{ fontSize: 11, fontWeight: 700, color: C.txM, margin: "0 0 10px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              <p style={{ fontSize: 12, fontWeight: 700, color: C.txM, margin: "0 0 10px" }}>
                 Study Partners
               </p>
               {partners

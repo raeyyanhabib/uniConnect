@@ -20,12 +20,12 @@ UniConnect is a full-stack campus collaboration platform for university students
 - `npm run lint` - Run `eslint .`
 
 ### Seeded Accounts (all passwords: `128`)
-- `l240690@lhr.nu.edu.pk` - Rayan Habib (`student`)
-- `l240555@lhr.nu.edu.pk` - Abdul Rehman Ahmed (`student`)
-- `l240651@lhr.nu.edu.pk` - Rohan Sukhera (`student`)
-- `l240981@lhr.nu.edu.pk` - Ahmed Ibrahim (`student`)
-- `l248788@lhr.nu.edu.pk` - Faizan Ashraf (`student`)
-- `admin@university.edu` - Campus Admin (`admin`)
+- `l240690@lhr.nu.edu.pk` - Raeyyan Habib (`student`, username: `raeyyan`)
+- `l240555@lhr.nu.edu.pk` - Abdul Rehman Ahmed (`student`, username: `abdulrehman`)
+- `l240651@lhr.nu.edu.pk` - Rohan Sukhera (`student`, username: `rohan`)
+- `l240981@lhr.nu.edu.pk` - Ahmed Ibrahim (`student`, username: `ahmed`)
+- `l248788@lhr.nu.edu.pk` - Faizan Ashraf (`student`, username: `faizan`)
+- `admin@university.edu` - Campus Admin (`admin`, username: `campus_admin`)
 
 ---
 
@@ -58,7 +58,7 @@ index.html
 - `README.md` - Setup and production deployment guide
 - `UniConnect_Presentation.pptx` - 12-slide project presentation with live app screenshots and speaker notes
 - `public/favicon.svg` - App icon
-- `public/fonts/Raleway-VariableFont_wght.ttf`, `Raleway-Italic-VariableFont_wght.ttf` - Self-hosted Raleway variable fonts
+- `public/fonts/Raleway-Regular.ttf`, `Raleway-Medium.ttf`, `Raleway-SemiBold.ttf`, `Raleway-Bold.ttf`, `Raleway-ExtraBold.ttf` - Self-hosted static Raleway fonts
 
 ### Frontend (`src/`)
 - `src/main.tsx` - Mounts `App` and imports `styles/tokens.css` and `index.css`
@@ -73,15 +73,15 @@ index.html
 - `src/components/ui/index.tsx` - Shared UI primitives: `Avatar`, `Badge`, `StatusBadge`, `StarRating`, `SectionHeader`, `Tabs`, `StatCard`, `Modal` (with `Escape` key handler), `FormField`, `EmptyState`, `StudentCard`, `ResourceCard`
 - `src/components/ui/LegalModals.tsx` - `LegalModal` displaying Privacy Policy and Terms & Conditions
 - `src/pages/AuthPages.tsx` - `LoginPage`, `AdminLoginPage`, `RegisterPage` (with campus email & enrollment year validation), `VerifyStudentPage`, `ResetPasswordPage`
-- `src/pages/DashboardPage.tsx` - Student home summary stats (`GET /api/users/dashboard`), quick-action links, and campus guidelines
-- `src/pages/ProfilePage.tsx` - View profile + live stats, edit profile (`PUT /api/users/me`), privacy visibility toggle, and password change (`PUT /api/users/password`)
+- `src/pages/DashboardPage.tsx` - Student home summary stats (`GET /api/users/dashboard`), rotating campus guidelines strip, live University News & Society Events feed, and Society Event Submission modal
+- `src/pages/ProfilePage.tsx` - View profile + live stats, edit display name & unique `@username` (`PUT /api/users/me`), privacy visibility toggle, and password change (`PUT /api/users/password`)
 - `src/pages/StudyPartnersPage.tsx` - Search students, send/accept/decline partner requests, and remove partners
 - `src/pages/StudyGroupsPage.tsx` - My Groups, Discover public groups across accounts, Create Group, view group members/announcements, join/leave, remove member
 - `src/pages/ResourcesPage.tsx` - Browse campus listings, Post Resource, My Listings (pause/resume/delete), Borrow Requests (approve/reject), Lending History (mark returned)
 - `src/pages/MessagesPage.tsx` - Partner conversations list, instant new-conversation hydration, polling chat thread, unread per-conversation badges
 - `src/pages/NotificationsPage.tsx` - Lists unread notifications; clicking one or "Mark all read" marks them read in DB and removes them from view
 - `src/pages/LostFoundPage.tsx` - Lost & Found feed, filter tabs, report item modal, and Mark Resolved action
-- `src/pages/AdminPages.tsx` - `AdminDashboardPage`, `AdminUsersPage` (block/unblock), `AdminResourcesPage` (remove), `AdminReportsPage` (resolve/escalate)
+- `src/pages/AdminPages.tsx` - `AdminDashboardPage`, `AdminUsersPage` (block/unblock), `AdminResourcesPage` (remove), `AdminReportsPage` (resolve/escalate), `AdminNewsEventsPage` (publish official news & review society proof submissions)
 
 ### Backend (`server/`)
 - `server/index.js` - Express app entrypoint: Helmet, CORS, `1mb` JSON limit, `X-Correlation-Id` JSON logging, rate limiters, API route mounting, `/api/health` DB check, static `dist/` serving, and background jobs
@@ -98,11 +98,12 @@ index.html
 - `server/routes/notificationRoutes.js` - Unread notification feed (`isRead: false`), mark one read, mark all read
 - `server/routes/lostFoundRoutes.js` - List, report, and resolve lost/found items (reporter or admin)
 - `server/routes/adminRoutes.js` - Admin metrics, user block/unblock, resource removal, report updates (`authenticateToken` + `requireAdmin`)
+- `server/routes/newsEventRoutes.js` - Official university news & society events (`/api/news-events`): student feed, society submission with proof (`pending`), admin moderation (`approve`/`reject`), and direct admin publishing (`published`)
 - `server/routes/reportRoutes.js` + `server/controllers/reportController.js` - `GET /api/reports/pdf` PDFKit summary stream
 - `server/services/backgroundJobs.js` - Periodic maintenance status logger (skipped when `NODE_ENV=test`)
-- `server/prisma/schema.prisma` - Prisma SQLite schema (14 models: `User`, `PartnerRequest`, `StudyGroup`, `GroupMember`, `GroupAnnouncement`, `Resource`, `Transaction`, `Conversation`, `Message`, `Notification`, `LostAndFound`, `Report`, `News`, `UserTodo`, `UserEvent`)
-- `server/prisma/seed.js` - Database reset and seed script for the 5 students, 1 admin, groups, conversations, notifications, resources, and lost/found item
-- `server/tests/api.test.js` - Node built-in test runner + Supertest integration suite (12 tests)
+- `server/prisma/schema.prisma` - Prisma SQLite schema (15 models including `User` with `username`, `CampusNewsEvent`, `PartnerRequest`, `StudyGroup`, `Resource`, `Transaction`, `Conversation`, `Message`, `Notification`, `LostAndFound`, `Report`)
+- `server/prisma/seed.js` - Database reset and seed script for the 5 students, 1 admin, groups, conversations, notifications, resources, lost/found item, and campus news/events
+- `server/tests/api.test.js` - Node built-in test runner + Supertest integration suite (15 tests)
 
 ---
 
@@ -111,7 +112,7 @@ index.html
 | Frontend Page | API Endpoints Used | Backend Handler | Prisma Models |
 | :--- | :--- | :--- | :--- |
 | `AuthPages.tsx` | `POST /api/auth/login`, `POST /api/auth/register` | `authRoutes.js` -> `authController.js` | `User` |
-| `DashboardPage.tsx` | `GET /api/users/dashboard` | `userRoutes.js` | `PartnerRequest`, `GroupMember`, `Resource`, `Transaction` |
+| `DashboardPage.tsx` | `GET /api/users/dashboard`, `GET/POST /api/news-events`, `GET /api/news-events/mine` | `userRoutes.js`, `newsEventRoutes.js` | `User`, `PartnerRequest`, `GroupMember`, `Resource`, `Transaction`, `CampusNewsEvent` |
 | `ProfilePage.tsx` | `GET/PUT /api/users/me`, `PUT /api/users/password`, `GET /api/users/dashboard` | `userRoutes.js` | `User` |
 | `StudyPartnersPage.tsx` | `GET /api/partners`, `/search`, `/requests`, `POST/PUT /api/partners/requests`, `DELETE /api/partners/:id` | `partnerRoutes.js` | `User`, `PartnerRequest`, `Notification` |
 | `StudyGroupsPage.tsx` | `GET /api/groups/mine`, `/discover`, `/:id`, `POST /api/groups`, `/join`, `/announcements`, `DELETE /leave`, `/members/:userId` | `groupRoutes.js` -> `groupController.js` | `StudyGroup`, `GroupMember`, `GroupAnnouncement` |
@@ -119,7 +120,7 @@ index.html
 | `MessagesPage.tsx` | `GET /api/messages`, `/unread-count`, `/:id/messages`, `POST /api/messages/send`, `GET /api/partners` | `messageRoutes.js`, `partnerRoutes.js` | `Conversation`, `Message`, `Notification`, `PartnerRequest` |
 | `NotificationsPage.tsx` | `GET /api/notifications`, `PUT /api/notifications/:id/read`, `PUT /api/notifications/read-all` | `notificationRoutes.js` | `Notification` |
 | `LostFoundPage.tsx` | `GET/POST /api/lost-found`, `PUT /api/lost-found/:id/resolve` | `lostFoundRoutes.js` | `LostAndFound` |
-| `AdminPages.tsx` | `GET /api/admin/dashboard`, `/users`, `/resources`, `/reports`, `PUT /users/:id/block`, `/reports/:id`, `DELETE /resources/:id` | `adminRoutes.js` | `User`, `Resource`, `Transaction`, `StudyGroup`, `Report`, `LostAndFound` |
+| `AdminPages.tsx` | `GET /api/admin/dashboard`, `/users`, `/resources`, `/reports`, `PUT /users/:id/block`, `/reports/:id`, `DELETE /resources/:id`, `GET/POST /api/news-events`, `PUT /api/news-events/:id/review` | `adminRoutes.js`, `newsEventRoutes.js` | `User`, `Resource`, `Transaction`, `StudyGroup`, `Report`, `LostAndFound`, `CampusNewsEvent` |
 
 ---
 
@@ -128,6 +129,7 @@ index.html
 2. **Privacy & RBAC/ABAC:**
    - `/api/admin/*` requires `authenticateToken` + `requireAdmin` (`role === 'admin'`).
    - `/api/messages/*` explicitly rejects `role === 'admin'` with `403 Forbidden` so admins cannot read private student messages.
+   - Public partner and resource endpoints strip personal email addresses (`email`) and show only display names and `@username` handles.
    - Ownership checks (ABAC) guard group member removal, resource toggling/deletion, borrow approvals, return marking, and lost-and-found resolution.
 3. **Cross-Account Sync:** Always call `clearCache()` after mutations in controllers, and avoid caching user-specific or fast-changing feeds (`/api/groups/mine`, `/api/groups/discover`, `/api/resources`).
 4. **Notifications Behavior:** `GET /api/notifications` returns only `isRead: false` records; marking one or all read deletes them from the unread list and refreshes `AppShell` badges immediately.

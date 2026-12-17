@@ -100,6 +100,7 @@ export const register = async (req, res) => {
       user: {
         id: user.id,
         email: user.email,
+        username: user.username,
         displayName: user.displayName,
         department: user.department,
         semester: user.semester,
@@ -148,6 +149,7 @@ export const login = async (req, res) => {
         id: user.id,
         name: user.displayName,
         displayName: user.displayName,
+        username: user.username,
         email: user.email,
         department: user.department,
         semester: user.semester,
@@ -167,6 +169,7 @@ export const getMe = async (req, res) => {
       select: {
         id: true,
         email: true,
+        username: true,
         displayName: true,
         department: true,
         semester: true,

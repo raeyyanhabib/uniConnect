@@ -5,12 +5,20 @@ import { C, btnP, btnS, cardStyle, inp } from "../styles/theme";
 import type { User } from "../types";
 import { Avatar, FormField, StarRating, Tabs } from "../components/ui";
 
-export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) => void }) {
+export function ProfilePage({
+  user,
+  onUserUpdate,
+}: {
+  user: User;
+  onNavigate?: (page: string) => void;
+  onUserUpdate?: (updated: Partial<User>) => void;
+}) {
   const [profile, setProfile] = useState<User & { avgRating?: number }>(user);
   const [stats, setStats] = useState({ partners: 0, groups: 0, resources: 0 });
   const [tab, setTab] = useState("view");
   const [editForm, setEditForm] = useState({
     name: user.name,
+    username: user.username || "",
     bio: user.bio || "",
     dept: user.department || "",
     semester: String(user.semester || ""),
@@ -33,6 +41,7 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
         setProfile(data);
         setEditForm({
           name: data.name,
+          username: data.username || "",
           bio: data.bio || "",
           dept: data.department || "",
           semester: String(data.semester || ""),
@@ -73,17 +82,28 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
     { id: "privacy", label: "Privacy Settings" },
   ];
 
-  // Save edited profile fields to the backend
+  // Save edited display name, username, bio, department, and semester
   const saveProfile = async () => {
     setStatusMsg(null);
     try {
-      const updated = await api.put("/api/users/me", {
+      const payload: Record<string, string> = {
         displayName: editForm.name,
         bio: editForm.bio,
         department: editForm.dept,
         semester: editForm.semester,
-      });
+      };
+      if (editForm.username.trim()) {
+        payload.username = editForm.username.trim();
+      }
+      const updated = await api.put("/api/users/me", payload);
       setProfile((p) => ({ ...p, ...updated }));
+      onUserUpdate?.({
+        name: updated.name,
+        username: updated.username,
+        department: updated.department,
+        semester: updated.semester,
+        bio: updated.bio,
+      });
       setStatusMsg({ type: "ok", text: "Profile updated." });
       setTab("view");
     } catch (err: unknown) {
@@ -142,8 +162,11 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
             <Avatar name={profile.name} size={68} />
             <div style={{ flex: 1, minWidth: 200 }}>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: 0 }}>{profile.name}</h2>
+              {profile.username && (
+                <p style={{ color: C.brand, fontSize: 13, fontWeight: 600, margin: "2px 0 0" }}>@{profile.username}</p>
+              )}
               <p style={{ color: C.txM, fontSize: 14, margin: "4px 0 8px" }}>
-                {profile.department} · Semester {profile.semester}
+                {profile.department}, Semester {profile.semester}
               </p>
               <StarRating rating={profile.avgRating || 0} />
               <p style={{ fontSize: 14, color: C.txS, margin: "12px 0 0", lineHeight: 1.6 }}>{profile.bio}</p>
@@ -168,9 +191,14 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
       {tab === "edit" && (
         <div style={cardStyle()}>
           <h3 style={{ fontSize: 17, fontWeight: 700, color: C.tx, margin: "0 0 20px" }}>Edit Profile</h3>
-          <FormField label="Display Name">
-            <input style={inp} value={editForm.name} onChange={(e) => upd("name", e.target.value)} />
-          </FormField>
+          <div className="uc-grid-2">
+            <FormField label="Display Name">
+              <input style={inp} value={editForm.name} onChange={(e) => upd("name", e.target.value)} />
+            </FormField>
+            <FormField label="Username (handle)">
+              <input style={inp} value={editForm.username} onChange={(e) => upd("username", e.target.value)} placeholder="e.g. raeyyan" />
+            </FormField>
+          </div>
           <FormField label="Bio">
             <textarea
               style={{ ...inp, height: 90, resize: "vertical", lineHeight: 1.5 }}
@@ -178,22 +206,24 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
               onChange={(e) => upd("bio", e.target.value)}
             />
           </FormField>
-          <FormField label="Department">
-            <select style={inp} value={editForm.dept} onChange={(e) => upd("dept", e.target.value)}>
-              {depts.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
-            </select>
-          </FormField>
-          <FormField label="Current Semester">
-            <select style={inp} value={editForm.semester} onChange={(e) => upd("semester", e.target.value)}>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                <option key={s} value={s}>
-                  Semester {s}
-                </option>
-              ))}
-            </select>
-          </FormField>
+          <div className="uc-grid-2">
+            <FormField label="Department">
+              <select style={inp} value={editForm.dept} onChange={(e) => upd("dept", e.target.value)}>
+                {depts.map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label="Current Semester">
+              <select style={inp} value={editForm.semester} onChange={(e) => upd("semester", e.target.value)}>
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                  <option key={s} value={s}>
+                    Semester {s}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          </div>
           <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
             <button onClick={saveProfile} style={btnP}>
               <Check size={15} /> Save Profile
@@ -209,10 +239,10 @@ export function ProfilePage({ user }: { user: User; onNavigate?: (page: string) 
         <div style={cardStyle()}>
           <h3 style={{ fontSize: 17, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Privacy Settings</h3>
           <p style={{ color: C.txM, fontSize: 13, marginBottom: 20 }}>
-            Control what other students can see on your profile.
+            Personal email and contact info are hidden from public listings and partner cards.
           </p>
           {[
-            { key: "showEmail", label: "Show email address", desc: "Allow others to see your university email" },
+            { key: "showEmail", label: "Show email address", desc: "Keep hidden by default on campus exchanges" },
             { key: "showDept", label: "Show department", desc: "Display your department on your profile" },
             { key: "showSemester", label: "Show semester", desc: "Display your current semester" },
             { key: "showRating", label: "Show rating", desc: "Allow others to see your average rating" },

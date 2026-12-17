@@ -3,7 +3,8 @@ import type { User } from "../types";
 // Fallback user records used only if JSON parsing fails on legacy login calls
 export const currentUserData: User = {
   userId: "u001",
-  name: "Rayan Habib",
+  name: "Raeyyan Habib",
+  username: "raeyyan",
   email: "l240690@lhr.nu.edu.pk",
   department: "Computer Science",
   semester: 4,

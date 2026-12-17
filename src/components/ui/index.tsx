@@ -343,7 +343,7 @@ export function StudentCard({
           <div>
             <p style={{ fontWeight: 700, fontSize: 15, color: C.tx, margin: 0 }}>{student.name}</p>
             <p style={{ fontSize: 12, color: C.txM, margin: "2px 0 0" }}>
-              {student.department} · Sem {student.semester}
+              {student.department} (Sem {student.semester})
             </p>
           </div>
           <StarRating rating={student.averageRating} />

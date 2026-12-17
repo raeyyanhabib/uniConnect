@@ -1,7 +1,7 @@
+import type React from "react";
 import { useState } from "react";
 import {
   ArrowLeft,
-  BookOpen,
   Building,
   Check,
   CheckCircle,
@@ -30,32 +30,24 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
   const [error, setError] = useState("");
   const [legalModal, setLegalModal] = useState<"privacy" | "terms" | null>(null);
 
-  const handleLogin = async (role: string) => {
+  const handleLogin = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setLoading(true);
     setError("");
     try {
-      if (role === "admin") {
-        const data = await api.post("/api/auth/login", {
-          email: "admin@university.edu",
-          password: "128",
-        });
-        setToken(data.token);
-        onLogin?.(JSON.stringify({ ...data.user, role: "admin" }));
-      } else {
-        const trimmedEmail = email.trim().toLowerCase();
-        const emailRegex = /^([likpmf])(\d{2})(\d{4})@(lhr|isb|khi|pwr|mul|fsd)\.nu\.edu\.pk$/i;
-        const match = trimmedEmail.match(emailRegex);
-        if (!match) {
-          throw new Error("Invalid university email. Format: L241234@lhr.nu.edu.pk (campuses: L, I, K, P, M, F)");
-        }
-        const currentYear = new Date().getFullYear() % 100;
-        if (parseInt(match[2], 10) > currentYear) {
-          throw new Error(`Invalid enrollment year (${match[2]}). Cannot exceed current year (${currentYear}).`);
-        }
-        const data = await api.post("/api/auth/login", { email: trimmedEmail, password });
-        setToken(data.token);
-        onLogin?.(JSON.stringify(data.user));
+      const trimmedEmail = email.trim().toLowerCase();
+      const emailRegex = /^([likpmf])(\d{2})(\d{4})@(lhr|isb|khi|pwr|mul|fsd)\.nu\.edu\.pk$/i;
+      const match = trimmedEmail.match(emailRegex);
+      if (!match) {
+        throw new Error("Invalid university email. Format: L241234@lhr.nu.edu.pk (campuses: L, I, K, P, M, F)");
       }
+      const currentYear = new Date().getFullYear() % 100;
+      if (parseInt(match[2], 10) > currentYear) {
+        throw new Error(`Invalid enrollment year (${match[2]}). Cannot exceed current year (${currentYear}).`);
+      }
+      const data = await api.post("/api/auth/login", { email: trimmedEmail, password });
+      setToken(data.token);
+      onLogin?.(JSON.stringify(data.user));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
@@ -67,101 +59,93 @@ export function LoginPage({ onLogin, onNavigate }: AuthPageProps) {
     <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
       <div style={{ width: "100%", maxWidth: 420 }}>
-        <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-            <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 10,
-                background: C.brand,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <BookOpen size={20} color="#FFFFFF" />
-            </div>
-            <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0, color: C.tx, letterSpacing: "-0.02em" }}>
-              UniConnect
-            </h1>
-          </div>
-          <p style={{ color: C.txM, fontSize: 14, margin: 0 }}>Your campus collaboration platform</p>
+        <div style={{ textAlign: "center", marginBottom: 24 }}>
+          <h1 style={{ fontSize: 28, fontWeight: 800, margin: 0, color: C.tx, letterSpacing: "-0.02em" }}>
+            UniConnect
+          </h1>
+          <p style={{ color: C.txM, fontSize: 14, margin: "4px 0 0" }}>Campus collaboration platform</p>
         </div>
 
         <div className="authCard" style={{ padding: 32 }}>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Welcome back</h2>
           <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Sign in with your university email</p>
 
-          <FormField label="University Email">
-            <div style={{ position: "relative" }}>
-              <Mail size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
-              <input
-                style={{ ...inp, paddingLeft: 36 }}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="L241234@lhr.nu.edu.pk"
-              />
-            </div>
-          </FormField>
+          <form onSubmit={handleLogin}>
+            <FormField label="University Email">
+              <div style={{ position: "relative" }}>
+                <Mail size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
+                <input
+                  style={{ ...inp, paddingLeft: 36 }}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="L241234@lhr.nu.edu.pk"
+                />
+              </div>
+            </FormField>
 
-          <FormField label="Password">
-            <div style={{ position: "relative" }}>
-              <Lock size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
-              <input
-                type={showPw ? "text" : "password"}
-                style={{ ...inp, paddingLeft: 36, paddingRight: 40 }}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-              />
-              <button
-                onClick={() => setShowPw(!showPw)}
-                style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: C.txM, cursor: "pointer" }}
-              >
-                <Eye size={16} />
-              </button>
-            </div>
-          </FormField>
+            <FormField label="Password">
+              <div style={{ position: "relative" }}>
+                <Lock size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
+                <input
+                  type={showPw ? "text" : "password"}
+                  style={{ ...inp, paddingLeft: 36, paddingRight: 40 }}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw(!showPw)}
+                  aria-label={showPw ? "Hide password" : "Show password"}
+                  style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: C.txM, cursor: "pointer" }}
+                >
+                  <Eye size={16} />
+                </button>
+              </div>
+            </FormField>
 
-          <button
-            onClick={() => onNavigate("resetPassword")}
-            style={{ background: "none", border: "none", color: C.brand, fontSize: 13, fontWeight: 600, cursor: "pointer", padding: 0, marginBottom: 14 }}
-          >
-            Forgot password?
-          </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("resetPassword")}
+              style={{ background: "none", border: "none", color: C.brand, fontSize: 13, fontWeight: 600, cursor: "pointer", padding: 0, marginBottom: 14 }}
+            >
+              Forgot password?
+            </button>
 
-          {error && (
-            <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "var(--danger-text)", fontSize: 13 }}>
-              {error}
-            </div>
-          )}
+            {error && (
+              <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, padding: "8px 12px", marginBottom: 12, color: "var(--danger-text)", fontSize: 13 }}>
+                {error}
+              </div>
+            )}
 
-          <button
-            onClick={() => handleLogin("student")}
-            style={{ ...btnP, width: "100%", justifyContent: "center", marginBottom: 10, opacity: loading ? 0.7 : 1 }}
-            disabled={loading}
-          >
-            {loading ? <RefreshCw size={16} className="spin" /> : <><Check size={16} /> Sign In</>}
-          </button>
+            <button
+              type="submit"
+              style={{ ...btnP, width: "100%", justifyContent: "center", marginBottom: 10, opacity: loading ? 0.7 : 1 }}
+              disabled={loading}
+            >
+              {loading ? <RefreshCw size={16} className="spin" /> : <><Check size={16} /> Sign In</>}
+            </button>
+          </form>
 
-          <button onClick={() => onNavigate("adminLogin")} style={{ ...btnS, width: "100%", justifyContent: "center", fontSize: 13 }}>
+          <button type="button" onClick={() => onNavigate("adminLogin")} style={{ ...btnS, width: "100%", justifyContent: "center", fontSize: 13 }}>
             <Shield size={14} color={C.brand} /> Admin Portal
           </button>
 
           <div style={{ borderTop: `1px solid ${C.border}`, marginTop: 22, paddingTop: 18, textAlign: "center" }}>
-            <span style={{ color: C.txM, fontSize: 13 }}>Don't have an account? </span>
-            <button onClick={() => onNavigate("register")} style={{ background: "none", border: "none", color: C.brand, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+            <span style={{ color: C.txM, fontSize: 13 }}>Need an account? </span>
+            <button type="button" onClick={() => onNavigate("register")} style={{ background: "none", border: "none", color: C.brand, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
               Register here
             </button>
             <div style={{ display: "flex", justifyContent: "center", gap: 14, marginTop: 12 }}>
               <button
+                type="button"
                 onClick={() => setLegalModal("privacy")}
                 style={{ background: "none", border: "none", padding: 0, color: C.txM, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}
               >
                 Privacy Policy
               </button>
               <button
+                type="button"
                 onClick={() => setLegalModal("terms")}
                 style={{ background: "none", border: "none", padding: 0, color: C.txM, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}
               >
@@ -181,7 +165,8 @@ export function AdminLoginPage({ onLogin, onNavigate }: AuthPageProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = async () => {
+  const handleLogin = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setLoading(true);
     setError("");
     try {
@@ -197,42 +182,38 @@ export function AdminLoginPage({ onLogin, onNavigate }: AuthPageProps) {
 
   return (
     <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
       <div style={{ width: "100%", maxWidth: 420 }}>
-        <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: C.brandTint, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Shield size={20} color={C.brand} />
-            </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: C.tx }}>Admin Portal</h1>
-          </div>
+        <div style={{ textAlign: "center", marginBottom: 24 }}>
+          <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0, color: C.tx }}>Admin Portal</h1>
         </div>
 
         <div className="authCard" style={{ padding: 32, borderTop: `3px solid ${C.brand}` }}>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>System Access</h2>
           <p style={{ color: C.txM, fontSize: 13, margin: "0 0 22px" }}>Restricted to university administration</p>
 
-          <FormField label="Admin Email">
-            <input style={inp} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@university.edu" />
-          </FormField>
-          <FormField label="Password">
-            <input type="password" style={inp} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-          </FormField>
+          <form onSubmit={handleLogin}>
+            <FormField label="Admin Email">
+              <input style={inp} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@university.edu" />
+            </FormField>
+            <FormField label="Password">
+              <input type="password" style={inp} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password" />
+            </FormField>
 
-          {error && (
-            <div style={{ color: "var(--danger-text)", fontSize: 13, padding: "8px 12px", background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, marginBottom: 12 }}>
-              {error}
-            </div>
-          )}
+            {error && (
+              <div style={{ color: "var(--danger-text)", fontSize: 13, padding: "8px 12px", background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 6, marginBottom: 12 }}>
+                {error}
+              </div>
+            )}
 
-          <button
-            onClick={handleLogin}
-            style={{ ...btnBrand, width: "100%", justifyContent: "center", marginBottom: 14 }}
-            disabled={loading}
-          >
-            {loading ? "Authenticating..." : "Sign In to Admin Portal"}
-          </button>
-          <button onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.txM, fontSize: 13, fontWeight: 600, cursor: "pointer", width: "100%" }}>
+            <button
+              type="submit"
+              style={{ ...btnBrand, width: "100%", justifyContent: "center", marginBottom: 14 }}
+              disabled={loading}
+            >
+              {loading ? "Authenticating..." : "Sign In to Admin Portal"}
+            </button>
+          </form>
+          <button type="button" onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.txM, fontSize: 13, fontWeight: 600, cursor: "pointer", width: "100%" }}>
             Return to Student Portal
           </button>
         </div>
@@ -306,18 +287,13 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
     <div style={{ minHeight: "100vh", background: C.base, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, overflowY: "auto" }}>
       <div style={{ width: "100%", maxWidth: 460 }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 8, background: C.brand, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <BookOpen size={18} color="#FFFFFF" />
-            </div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0, color: C.tx }}>UniConnect</h1>
-          </div>
+          <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: C.tx }}>UniConnect</h1>
         </div>
 
         <div className="authCard" style={{ padding: 32 }}>
           <div style={{ display: "flex", gap: 8, marginBottom: 24 }}>
             {[1, 2].map((s) => (
-              <div key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: step >= s ? C.brand : C.border, transition: "background 0.2s" }} />
+              <div key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: step >= s ? C.brand : C.border, transition: "background-color 200ms" }} />
             ))}
           </div>
 
@@ -340,7 +316,7 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
               <FormField label="Password">
                 <div style={{ position: "relative" }}>
                   <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
-                  <input type="password" style={{ ...inp, paddingLeft: 34 }} value={form.password} onChange={(e) => upd("password", e.target.value)} placeholder="Min 8 characters" />
+                  <input type="password" style={{ ...inp, paddingLeft: 34 }} value={form.password} onChange={(e) => upd("password", e.target.value)} placeholder="Min 3 characters" />
                 </div>
               </FormField>
               <button onClick={() => setStep(2)} style={{ ...btnP, width: "100%", justifyContent: "center" }}>
@@ -376,7 +352,7 @@ export function RegisterPage({ onNavigate }: AuthPageProps) {
               <FormField label="Student ID">
                 <div style={{ position: "relative" }}>
                   <Hash size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
-                  <input style={{ ...inp, paddingLeft: 34 }} placeholder="e.g. STU20230042" />
+                  <input style={{ ...inp, paddingLeft: 34 }} placeholder="e.g. L240690" />
                 </div>
               </FormField>
               <div style={{ display: "flex", gap: 10 }}>
@@ -436,7 +412,7 @@ export function VerifyStudentPage({ onNavigate }: AuthPageProps) {
           </div>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: "0 0 8px" }}>Verify your email</h2>
           <p style={{ color: C.txM, fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
-            We've sent a 6-digit code to <strong style={{ color: C.tx }}>L241234@lhr.nu.edu.pk</strong>. Enter it below to verify your student status.
+            We sent a 6-digit verification code to <strong style={{ color: C.tx }}>L241234@lhr.nu.edu.pk</strong>. Enter it below to verify your student status.
           </p>
           <div style={{ marginBottom: 20 }}>
             <input
@@ -469,10 +445,10 @@ export function VerifyStudentPage({ onNavigate }: AuthPageProps) {
             style={{ ...btnP, width: "100%", justifyContent: "center", marginBottom: 12, opacity: loading ? 0.7 : 1 }}
             disabled={loading}
           >
-            {loading ? <RefreshCw size={16} className="spin" /> : <><CheckCircle size={16} /> Verify & Continue</>}
+            {loading ? <RefreshCw size={16} className="spin" /> : <><CheckCircle size={16} /> Verify and Continue</>}
           </button>
           <button style={{ background: "none", border: "none", color: C.txM, fontSize: 13, cursor: "pointer" }}>
-            Didn't receive it? Resend code
+            Resend verification code
           </button>
         </div>
       </div>
@@ -512,7 +488,7 @@ export function ResetPasswordPage({ onNavigate }: AuthPageProps) {
           {!sent ? (
             <>
               <p style={{ color: C.txM, fontSize: 13, marginBottom: 22 }}>
-                Enter your university email and we'll send a reset link.
+                Enter your university email to receive a password reset link.
               </p>
               <FormField label="University Email">
                 <input style={inp} placeholder="L241234@lhr.nu.edu.pk" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -533,7 +509,7 @@ export function ResetPasswordPage({ onNavigate }: AuthPageProps) {
           ) : (
             <>
               <p style={{ color: C.txM, fontSize: 13, marginBottom: 22, lineHeight: 1.6 }}>
-                We've sent a password reset link to your email. Check your inbox and follow the instructions.
+                A password reset link has been sent to your email. Check your inbox and follow the instructions.
               </p>
               <button onClick={() => onNavigate("login")} style={{ ...btnP, width: "100%", justifyContent: "center" }}>
                 Back to Sign In
@@ -541,8 +517,11 @@ export function ResetPasswordPage({ onNavigate }: AuthPageProps) {
             </>
           )}
           <div style={{ textAlign: "center", marginTop: 16 }}>
-            <button onClick={() => onNavigate("login")} style={{ background: "none", border: "none", color: C.txM, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-              ← Back to login
+            <button
+              onClick={() => onNavigate("login")}
+              style={{ background: "none", border: "none", color: C.txM, fontSize: 13, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <ArrowLeft size={14} /> Back to login
             </button>
           </div>
         </div>

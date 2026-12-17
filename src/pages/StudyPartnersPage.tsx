@@ -153,7 +153,7 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
                 <div style={{ flex: 1, minWidth: 180 }}>
                   <p style={{ fontWeight: 700, color: C.tx, margin: 0 }}>{req.fromName}</p>
                   <p style={{ fontSize: 12, color: C.txM, margin: "2px 0 4px" }}>
-                    {req.fromDept} · Sem {req.fromSemester}
+                    {req.fromDept} (Sem {req.fromSemester})
                   </p>
                   <p style={{ fontSize: 12, color: C.txM, margin: 0 }}>
                     Requested on {new Date(req.createdAt).toLocaleDateString()}

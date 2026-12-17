@@ -25,7 +25,7 @@ function formatResource(r) {
     category: categoryLabel,
     status: r.status,
     ownerId: r.ownerId,
-    ownerName: r.owner?.displayName || 'Student',
+    ownerName: r.owner?.username ? `${r.owner.displayName} (@${r.owner.username})` : r.owner?.displayName || 'Student',
     reportCount: r.reportCount
   };
 }
@@ -50,7 +50,7 @@ export const getResources = async (req, res) => {
 
     const resources = await prisma.resource.findMany({
       where,
-      include: { owner: { select: { id: true, displayName: true } } },
+      include: { owner: { select: { id: true, displayName: true, username: true } } },
       orderBy: { createdAt: 'desc' }
     });
 
@@ -66,7 +66,7 @@ export const getMyResources = async (req, res) => {
   try {
     const resources = await prisma.resource.findMany({
       where: { ownerId: req.user.id },
-      include: { owner: { select: { id: true, displayName: true } } },
+      include: { owner: { select: { id: true, displayName: true, username: true } } },
       orderBy: { createdAt: 'desc' }
     });
     return res.json(resources.map(formatResource));

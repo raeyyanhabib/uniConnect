@@ -3,7 +3,13 @@ import { useCallback, useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { AppShell } from "./components/layout/AppShell";
 import { adminUserData, currentUserData } from "./data/mockData";
-import { AdminDashboardPage, AdminReportsPage, AdminResourcesPage, AdminUsersPage } from "./pages/AdminPages";
+import {
+  AdminDashboardPage,
+  AdminNewsEventsPage,
+  AdminReportsPage,
+  AdminResourcesPage,
+  AdminUsersPage,
+} from "./pages/AdminPages";
 import { AdminLoginPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyStudentPage } from "./pages/AuthPages";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LostFoundPage } from "./pages/LostFoundPage";
@@ -68,6 +74,7 @@ export default function App() {
       const mappedUser: User = {
         userId: user.id,
         name: user.name,
+        username: user.username || "",
         email: user.email,
         department: user.department,
         semester: user.semester,
@@ -106,6 +113,10 @@ export default function App() {
       setToken(null);
     }
     setCurrentPage(page);
+  };
+
+  const handleUserUpdate = (updated: Partial<User>) => {
+    setCurrentUser((prev) => (prev ? { ...prev, ...updated } : prev));
   };
 
   if (!currentUser) {
@@ -150,8 +161,9 @@ export default function App() {
     messages: <MessagesPage onRefreshBadges={refreshUnreadCounts} />,
     notifications: <NotificationsPage onRefreshBadges={refreshUnreadCounts} />,
     lostFound: <LostFoundPage />,
-    profile: <ProfilePage user={currentUser} onNavigate={handleNavigate} />,
+    profile: <ProfilePage user={currentUser} onNavigate={handleNavigate} onUserUpdate={handleUserUpdate} />,
     adminDashboard: <AdminDashboardPage onNavigate={handleNavigate} />,
+    adminNewsEvents: <AdminNewsEventsPage />,
     adminUsers: <AdminUsersPage />,
     adminResources: <AdminResourcesPage />,
     adminReports: <AdminReportsPage />,

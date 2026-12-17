@@ -17,8 +17,8 @@ router.get('/', async (req, res) => {
         OR: [{ fromId: userId }, { toId: userId }]
       },
       include: {
-        from: { select: { id: true, displayName: true, email: true, department: true, semester: true, bio: true, rating: true } },
-        to: { select: { id: true, displayName: true, email: true, department: true, semester: true, bio: true, rating: true } }
+        from: { select: { id: true, displayName: true, username: true, department: true, semester: true, bio: true, rating: true } },
+        to: { select: { id: true, displayName: true, username: true, department: true, semester: true, bio: true, rating: true } }
       }
     });
 
@@ -28,7 +28,7 @@ router.get('/', async (req, res) => {
         id: other.id,
         userId: other.id,
         name: other.displayName,
-        email: other.email,
+        username: other.username || '',
         department: other.department,
         semester: other.semester,
         bio: other.bio || 'UniConnect student',
@@ -44,7 +44,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/partners/search
+// GET /api/partners/search — omits personal email so students do not expose personal contact details
 router.get('/search', async (req, res) => {
   try {
     const users = await prisma.user.findMany({
@@ -55,7 +55,7 @@ router.get('/search', async (req, res) => {
       select: {
         id: true,
         displayName: true,
-        email: true,
+        username: true,
         department: true,
         semester: true,
         bio: true,
@@ -68,7 +68,7 @@ router.get('/search', async (req, res) => {
         id: u.id,
         userId: u.id,
         name: u.displayName,
-        email: u.email,
+        username: u.username || '',
         department: u.department,
         semester: u.semester,
         bio: u.bio || 'UniConnect student',
