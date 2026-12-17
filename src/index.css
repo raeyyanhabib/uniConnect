@@ -1,14 +1,19 @@
-/* Hallmark v2.0.0 | existing-project polish | self-hosted Raleway + 60/30/10 light & pitch-black dark tokens */
+/* Hallmark v2.0.0 | app redesign | 60-30-10 crisp light canvas + self-hosted Raleway */
+/* Critique: preserve all API wiring and dark mode token support while tightening alignment, table responsiveness, and native dialog ergonomics. */
+/* Waived: dark-mode toggle tokens retained inside tokens.css [data-theme="dark"] per existing user dark-mode requirement. */
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
 html, body {
+  min-height: 100svh;
   height: 100%;
   margin: 0;
   overflow-x: clip;
   font-family: var(--font-sans);
   font-size: 15px;
+  font-weight: 400;
   line-height: 1.5;
   font-variant-numeric: lining-nums;
   background: var(--bg-canvas);
@@ -18,18 +23,29 @@ html, body {
 }
 
 #root {
+  min-height: 100svh;
   height: 100%;
-  overflow: hidden;
+  overflow-x: clip;
   font-family: var(--font-sans);
 }
 
-h1, h2, h3, h4, p, span, label, a, input, textarea, select, option, button, table, th, td {
+h1, h2, h3, h4, p, span, label, a, input, textarea, select, option, button, table, caption, th, td, dialog {
   font-family: var(--font-sans);
 }
 
 h1, h2, h3, h4 {
   overflow-wrap: break-word;
   min-width: 0;
+}
+
+code, kbd, pre, .code-id {
+  font-family: var(--font-mono);
+  font-variant-numeric: slashed-zero lining-nums;
+  font-size: 0.92em;
+}
+
+.uc-quote {
+  hanging-punctuation: first;
 }
 
 ::selection {
@@ -48,14 +64,15 @@ h1, h2, h3, h4 {
 
 ::-webkit-scrollbar-thumb {
   background: var(--border-hover);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
-a:focus-visible {
+a:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
 }
@@ -64,12 +81,42 @@ input:focus, textarea:focus, select:focus {
   border-color: var(--brand-primary) !important;
 }
 
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .tabular-nums {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .pageAnim {
   animation: pgIn 180ms ease-out forwards;
+}
+
+.uc-fade-group {
+  transition: opacity 180ms ease;
 }
 
 @keyframes pgIn {
@@ -111,9 +158,18 @@ input:focus, textarea:focus, select:focus {
   font-weight: 700 !important;
 }
 
+[role="tablist"] {
+  scrollbar-width: none;
+}
+
+[role="tablist"]::-webkit-scrollbar {
+  display: none;
+}
+
 .tabBtn {
   transition: color 150ms ease, border-color 150ms ease;
   min-height: 44px;
+  white-space: nowrap;
 }
 
 .tabBtn:hover {
@@ -124,6 +180,7 @@ input:focus, textarea:focus, select:focus {
   background: var(--brand-primary);
   color: var(--text-on-brand);
   border-radius: 12px 12px 2px 12px;
+  box-shadow: var(--shadow-brand);
 }
 
 .msgBubbleOther {
@@ -138,55 +195,177 @@ input:focus, textarea:focus, select:focus {
   align-items: center;
   gap: 4px;
   padding: 3px 10px;
-  border-radius: 6px;
-  font-size: 11px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+/* Intentional highlight strip with slight horizontal extension */
+.uc-highlight-bar {
+  background: var(--brand-tint);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  margin-inline: -4px;
 }
 
-.modal {
-  background: var(--bg-surface);
+/* Native <dialog> modal styling */
+dialog.uc-dialog {
+  padding: 0;
+  margin: auto;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  max-width: 520px;
-  width: 100%;
-  max-height: 85vh;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  width: min(calc(100% - 32px), var(--dialog-width, 500px));
+  max-height: 85svh;
   overflow-y: auto;
+  box-shadow: var(--shadow-dialog);
+}
+
+dialog.uc-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.uc-dialog::backdrop {
+  background: var(--overlay-scrim);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .authCard {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-surface);
 }
 
-/* Responsive layout utilities */
+/* Shared page & grid alignment system */
+.uc-page {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-7);
+}
+
+.uc-page-narrow {
+  width: 100%;
+  max-width: var(--container-narrow);
+  margin: 0 auto;
+  padding: var(--space-7);
+}
+
+.uc-dashboard-page {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 18px 28px 20px;
+}
+
+.uc-news-stage {
+  position: relative;
+  height: 296px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uc-news-card {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: min(480px, 54%);
+  height: 276px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-surface);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease, border-color 180ms ease;
+  will-change: transform, opacity;
+}
+
+.uc-news-card-center {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+  z-index: 3;
+  border-color: var(--border-hover);
+  pointer-events: auto;
+}
+
+.uc-news-card-left {
+  transform: translateX(calc(-50% - 62%)) scale(0.88);
+  opacity: 0.45;
+  z-index: 2;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.uc-news-card-right {
+  transform: translateX(calc(-50% + 62%)) scale(0.88);
+  opacity: 0.45;
+  z-index: 2;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.uc-news-card-hidden-left {
+  transform: translateX(calc(-50% - 140%)) scale(0.8);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.uc-news-card-hidden-right {
+  transform: translateX(calc(-50% + 140%)) scale(0.8);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.uc-news-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.uc-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
 .uc-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .uc-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--space-3);
 }
 
 .uc-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.uc-auth-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 48px;
+  align-items: center;
+  width: 100%;
+  max-width: 940px;
 }
 
 .uc-sidebar {
@@ -198,7 +377,107 @@ input:focus, textarea:focus, select:focus {
   display: none !important;
 }
 
+/* Responsive accessible data table */
+.uc-table-wrap {
+  width: 100%;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  container-type: inline-size;
+}
+
+.uc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.uc-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--bg-canvas);
+  z-index: 1;
+}
+
+@container (width < 620px) {
+  .uc-table,
+  .uc-table thead,
+  .uc-table tbody,
+  .uc-table tr,
+  .uc-table th,
+  .uc-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .uc-table thead {
+    display: none;
+  }
+
+  .uc-table tbody tr {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .uc-table tbody tr:first-child {
+    border-top: none;
+  }
+
+  .uc-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0 !important;
+    text-align: right;
+  }
+
+  .uc-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: left;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .uc-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .uc-auth-split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    max-width: 440px;
+  }
+}
+
 @media (max-width: 768px) {
+  .uc-page,
+  .uc-page-narrow {
+    padding: var(--space-4);
+  }
+
+  .uc-dashboard-page {
+    padding: 16px;
+  }
+
+  .uc-news-stage {
+    height: 268px;
+  }
+
+  .uc-news-card {
+    width: 100%;
+    height: 252px;
+    padding: 18px;
+  }
+
+  .uc-news-card-left,
+  .uc-news-card-right {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .uc-grid-2,
   .uc-grid-3,
   .uc-split {
@@ -229,9 +508,36 @@ input:focus, textarea:focus, select:focus {
 
   .uc-chat-list {
     width: 100% !important;
-    max-height: 220px;
+    max-height: 240px;
     border-right: none !important;
     border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
+@media (max-width: 640px) {
+  .uc-topbar {
+    padding: 0 12px !important;
+    gap: 8px !important;
+  }
+
+  .uc-topbar-actions {
+    gap: 6px !important;
+  }
+
+  .uc-topbar-icon-btn {
+    min-width: 36px !important;
+    min-height: 36px !important;
+    padding: 0 6px !important;
+  }
+
+  .uc-topbar-user-text {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .uc-stat-grid {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Calendar, ChevronLeft, ChevronRight, Layers, MapPin, Megaphone, Package, Plus, Users } from "lucide-react";
+import { BookOpen, Calendar, ChevronLeft, ChevronRight, Layers, Megaphone, Package, Plus, Users } from "lucide-react";
 import { api } from "../services/api";
 import { C, btnP, btnS, cardStyle, inp } from "../styles/theme";
 import type { User } from "../types";
@@ -18,12 +18,17 @@ interface CampusNewsItem {
   createdAt: string;
 }
 
-const GUIDELINES = [
-  "Keep resource handovers in public campus areas like the Library entrance or CS Block.",
-  "Use official course codes when creating study groups so classmates can find your squad.",
-  "Society presidents can submit campus events with verification proof for admin approval.",
-  "Return borrowed books and lab gear on time to keep your campus lending rating high.",
-];
+type CardPosition = "center" | "left" | "right" | "hidden-left" | "hidden-right";
+
+function getCardPosition(index: number, activeIndex: number, total: number): CardPosition {
+  if (total <= 1) return "center";
+  if (total === 2) return index === activeIndex ? "center" : "right";
+  const offset = (index - activeIndex + total) % total;
+  if (offset === 0) return "center";
+  if (offset === 1) return "right";
+  if (offset === total - 1) return "left";
+  return offset <= Math.floor(total / 2) ? "hidden-right" : "hidden-left";
+}
 
 export function DashboardPage({
   user,
@@ -35,7 +40,8 @@ export function DashboardPage({
   const [stats, setStats] = useState({ partners: 0, groups: 0, resources: 0, loans: 0 });
   const [newsEvents, setNewsEvents] = useState<CampusNewsItem[]>([]);
   const [mySubmissions, setMySubmissions] = useState<CampusNewsItem[]>([]);
-  const [tipIndex, setTipIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [form, setForm] = useState({
     title: "",
@@ -68,14 +74,18 @@ export function DashboardPage({
     return () => clearInterval(poll);
   }, []);
 
-  // Rotate campus guidelines strip unless user prefers reduced motion
+  const totalSlides = newsEvents.length;
+  const safeIndex = totalSlides > 0 ? activeIndex % totalSlides : 0;
+
+  // Auto-rotate news cards unless hovered, focused, or user prefers reduced motion
   useEffect(() => {
+    if (totalSlides <= 1 || paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
-      setTipIndex((i) => (i + 1) % GUIDELINES.length);
-    }, 6000);
+      setActiveIndex((prev) => (prev + 1) % totalSlides);
+    }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [totalSlides, paused]);
 
   const submitEvent = async () => {
     setFeedback(null);
@@ -90,19 +100,13 @@ export function DashboardPage({
     }
   };
 
-  const quickActions = [
-    { label: "Find Study Partners", desc: "Connect with classmates in your courses", page: "studyPartners", icon: Users },
-    { label: "Browse Study Groups", desc: "Join or create a course study group", page: "studyGroups", icon: Layers },
-    { label: "Lend or Borrow Resources", desc: "Share textbooks, notes, and lab gear", page: "resources", icon: Package },
-    { label: "Campus Lost and Found", desc: "Report or claim misplaced items", page: "lostFound", icon: MapPin },
-  ];
-
   return (
-    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
+    <div className="pageAnim uc-dashboard-page">
       {showSubmitModal && (
         <Modal title="Submit Society Event or News" onClose={() => setShowSubmitModal(false)} width={540}>
-          <FormField label="Event or News Title">
+          <FormField label="Event or News Title" htmlFor="society-title">
             <input
+              id="society-title"
               style={inp}
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
@@ -110,16 +114,18 @@ export function DashboardPage({
             />
           </FormField>
           <div className="uc-grid-2">
-            <FormField label="Society Name">
+            <FormField label="Society Name" htmlFor="society-name">
               <input
+                id="society-name"
                 style={inp}
                 value={form.societyName}
                 onChange={(e) => setForm((f) => ({ ...f, societyName: e.target.value }))}
                 placeholder="e.g. ACM FAST Lahore"
               />
             </FormField>
-            <FormField label="Type">
+            <FormField label="Type" htmlFor="society-type">
               <select
+                id="society-type"
                 style={inp}
                 value={form.type}
                 onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
@@ -130,16 +136,18 @@ export function DashboardPage({
             </FormField>
           </div>
           <div className="uc-grid-2">
-            <FormField label="Date & Timings">
+            <FormField label="Date & Timings" htmlFor="society-timings">
               <input
+                id="society-timings"
                 style={inp}
                 value={form.eventTimings}
                 onChange={(e) => setForm((f) => ({ ...f, eventTimings: e.target.value }))}
                 placeholder="e.g. Friday, 2:30 PM - 4:30 PM"
               />
             </FormField>
-            <FormField label="Venue">
+            <FormField label="Venue" htmlFor="society-venue">
               <input
+                id="society-venue"
                 style={inp}
                 value={form.venue}
                 onChange={(e) => setForm((f) => ({ ...f, venue: e.target.value }))}
@@ -147,16 +155,18 @@ export function DashboardPage({
               />
             </FormField>
           </div>
-          <FormField label="Details">
+          <FormField label="Details" htmlFor="society-desc">
             <textarea
+              id="society-desc"
               style={{ ...inp, height: 76, resize: "vertical" }}
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               placeholder="Describe the event, speakers, or announcement..."
             />
           </FormField>
-          <FormField label="Society President Verification Proof (required for review)">
+          <FormField label="Society President Verification Proof (required for review)" htmlFor="society-proof">
             <textarea
+              id="society-proof"
               style={{ ...inp, height: 64, resize: "vertical" }}
               value={form.proofNote}
               onChange={(e) => setForm((f) => ({ ...f, proofNote: e.target.value }))}
@@ -164,55 +174,20 @@ export function DashboardPage({
             />
           </FormField>
           {feedback?.type === "err" && (
-            <div style={{ marginBottom: 12, padding: "8px 12px", borderRadius: 6, background: C.dangerBg, color: C.dangerText, fontSize: 13 }}>
+            <div role="alert" style={{ marginBottom: 12, padding: "8px 12px", borderRadius: "var(--radius-sm)", background: C.dangerBg, color: C.dangerText, fontSize: 13 }}>
               {feedback.text}
             </div>
           )}
-          <button onClick={submitEvent} style={{ ...btnP, width: "100%", justifyContent: "center" }}>
-            <Plus size={15} /> Submit for Admin Verification
+          <button type="button" onClick={submitEvent} style={{ ...btnP, width: "100%", justifyContent: "center" }}>
+            <Plus size={15} aria-hidden="true" /> Submit for Admin Verification
           </button>
         </Modal>
       )}
 
-      {/* Rotating compact campus guidelines strip */}
+      {/* Compact welcome summary header */}
       <div
         style={{
-          background: C.surface,
-          border: `1px solid ${C.border}`,
-          borderRadius: 8,
-          padding: "8px 14px",
-          marginBottom: 16,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-        }}
-      >
-        <p style={{ margin: 0, fontSize: 13, color: C.txM, flex: 1 }}>
-          <strong style={{ color: C.tx }}>Campus tip:</strong> {GUIDELINES[tipIndex]}
-        </p>
-        <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
-          <button
-            onClick={() => setTipIndex((i) => (i - 1 + GUIDELINES.length) % GUIDELINES.length)}
-            aria-label="Previous guideline"
-            style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 6, color: C.txM, cursor: "pointer", padding: 4, display: "flex" }}
-          >
-            <ChevronLeft size={14} />
-          </button>
-          <button
-            onClick={() => setTipIndex((i) => (i + 1) % GUIDELINES.length)}
-            aria-label="Next guideline"
-            style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 6, color: C.txM, cursor: "pointer", padding: 4, display: "flex" }}
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
-      </div>
-
-      {/* Clean welcome header without left stripe */}
-      <div
-        style={{
-          ...cardStyle({ padding: "22px 24px", marginBottom: 20 }),
+          ...cardStyle({ padding: "14px 20px", marginBottom: 14 }),
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -220,31 +195,37 @@ export function DashboardPage({
           flexWrap: "wrap",
         }}
       >
-        <div>
-          <h2 style={{ fontSize: 22, fontWeight: 700, color: C.tx, margin: 0, letterSpacing: "-0.02em" }}>
+        <div style={{ minWidth: 0 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: 0, letterSpacing: "-0.02em" }}>
             Welcome back, {user?.name?.split(" ")[0] || "Student"}
           </h2>
-          <p style={{ color: C.txM, fontSize: 14, margin: "4px 0 0" }}>
+          <p style={{ color: C.txM, fontSize: 13, margin: "2px 0 0" }}>
             {user?.department || "Campus"}
-            {user?.username ? ` (@${user.username})` : ""}
+            {user?.username && (
+              <>
+                {" "}
+                (<span className="code-id">@{user.username}</span>)
+              </>
+            )}
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <button onClick={() => setShowSubmitModal(true)} style={btnS}>
-            <Megaphone size={15} /> Post Society Event
+          <button type="button" onClick={() => setShowSubmitModal(true)} style={btnS}>
+            <Megaphone size={15} aria-hidden="true" /> Post Society Event
           </button>
-          <button onClick={() => onNavigate?.("resources")} style={btnP}>
-            <Package size={15} /> Browse Resources
+          <button type="button" onClick={() => onNavigate?.("resources")} style={btnP}>
+            <Package size={15} aria-hidden="true" /> Browse Resources
           </button>
         </div>
       </div>
 
       {feedback?.type === "ok" && (
         <div
+          role="status"
           style={{
-            marginBottom: 16,
-            padding: "10px 14px",
-            borderRadius: 6,
+            marginBottom: 12,
+            padding: "8px 14px",
+            borderRadius: "var(--radius-sm)",
             fontSize: 13,
             fontWeight: 600,
             background: C.successBg,
@@ -256,114 +237,149 @@ export function DashboardPage({
         </div>
       )}
 
-      <div style={{ display: "flex", gap: 16, marginBottom: 24, flexWrap: "wrap" }}>
-        <StatCard label="Study Partners" value={stats.partners} icon={Users} color="#3B5BDB" sub="Connected peers" />
-        <StatCard label="Active Groups" value={stats.groups} icon={Layers} color="#3B5BDB" sub="Enrolled groups" />
-        <StatCard label="My Resources" value={stats.resources} icon={Package} color="#059669" sub="Listed items" />
-        <StatCard label="Active Loans" value={stats.loans} icon={BookOpen} color="#D97706" sub="Currently borrowed" />
+      <div className="uc-stat-grid" style={{ marginBottom: 16 }}>
+        <StatCard label="Study Partners" value={stats.partners} icon={Users} color="var(--brand-primary)" sub="Connected peers" />
+        <StatCard label="Active Groups" value={stats.groups} icon={Layers} color="var(--brand-primary)" sub="Enrolled groups" />
+        <StatCard label="My Resources" value={stats.resources} icon={Package} color="var(--success-text)" sub="Listed items" />
+        <StatCard label="Active Loans" value={stats.loans} icon={BookOpen} color="var(--warning-text)" sub="Currently borrowed" />
       </div>
 
-      <div className="uc-split">
-        {/* Synced University News & Society Events */}
-        <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
-          <div style={{ padding: "16px 20px", borderBottom: `1px solid ${C.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: 0 }}>University News & Society Events</h3>
-            <span className="tabular-nums" style={{ fontSize: 12, color: C.txM }}>{newsEvents.length} published</span>
+      {/* Rotating 3-Card University News & Society Events Carousel */}
+      <section
+        aria-roledescription="carousel"
+        aria-label="University News and Society Events"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={() => setPaused(false)}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: C.tx, margin: 0 }}>
+              University News & Society Events
+            </h3>
+            {totalSlides > 0 && (
+              <span className="tabular-nums" style={{ fontSize: 12, color: C.txM }}>
+                {safeIndex + 1} / {totalSlides}
+              </span>
+            )}
           </div>
-          {newsEvents.length === 0 ? (
-            <EmptyState icon={Calendar} title="No campus announcements yet" subtitle="Verified university news and society events appear here." />
-          ) : (
-            <div>
-              {newsEvents.map((item, idx) => (
-                <div key={item.id} style={{ padding: "16px 20px", borderTop: idx > 0 ? `1px solid ${C.border}` : "none" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 6 }}>
-                    <p style={{ fontSize: 14, fontWeight: 700, color: C.tx, margin: 0 }}>{item.title}</p>
-                    <Badge
-                      label={item.type === "news" ? "News" : "Event"}
-                      color={item.type === "news" ? "var(--brand-primary)" : "var(--success-text)"}
-                      bg={item.type === "news" ? "var(--brand-tint)" : "var(--success-bg)"}
-                    />
-                  </div>
-                  <p style={{ fontSize: 12, fontWeight: 600, color: C.brand, margin: "0 0 6px" }}>{item.societyName}</p>
-                  <p style={{ fontSize: 13, color: C.txS, margin: "0 0 8px", lineHeight: 1.5 }}>{item.description}</p>
-                  {(item.eventTimings || item.venue) && (
-                    <p style={{ fontSize: 12, color: C.txM, margin: 0 }}>
-                      {[item.eventTimings, item.venue].filter(Boolean).join(" at ")}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {mySubmissions.length > 0 && (
-            <div style={{ padding: "14px 20px", borderTop: `1px solid ${C.border}`, background: C.base }}>
-              <p style={{ fontSize: 12, fontWeight: 700, color: C.tx, margin: "0 0 8px" }}>Your Society Submissions</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {mySubmissions.map((sub) => (
-                  <div key={sub.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 12, color: C.txS }}>{sub.title}</span>
-                    <StatusBadge status={sub.status === "published" ? "approved" : sub.status} />
-                  </div>
-                ))}
-              </div>
+          {totalSlides > 1 && (
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <button
+                type="button"
+                aria-label="Previous news card"
+                onClick={() => setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides)}
+                style={{
+                  background: C.surface,
+                  border: `1px solid ${C.border}`,
+                  borderRadius: "var(--radius-sm)",
+                  color: C.txS,
+                  cursor: "pointer",
+                  minWidth: 34,
+                  minHeight: 34,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next news card"
+                onClick={() => setActiveIndex((prev) => (prev + 1) % totalSlides)}
+                style={{
+                  background: C.surface,
+                  border: `1px solid ${C.border}`,
+                  borderRadius: "var(--radius-sm)",
+                  color: C.txS,
+                  cursor: "pointer",
+                  minWidth: 34,
+                  minHeight: 34,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
             </div>
           )}
         </div>
 
-        {/* Quick Actions List */}
-        <div style={cardStyle({ padding: 0, overflow: "hidden" })}>
-          <div style={{ padding: "16px 20px", borderBottom: `1px solid ${C.border}` }}>
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: C.tx, margin: 0 }}>Quick Actions</h3>
-          </div>
-          <div>
-            {quickActions.map((item, idx) => {
-              const Icon = item.icon;
+        {totalSlides === 0 ? (
+          <EmptyState icon={Calendar} title="No campus announcements yet" subtitle="Verified university news and society events appear here." />
+        ) : (
+          <div className="uc-news-stage">
+            {newsEvents.map((item, idx) => {
+              const pos = getCardPosition(idx, safeIndex, totalSlides);
+              const isCenter = pos === "center";
+              const isSide = pos === "left" || pos === "right";
               return (
-                <button
-                  key={item.page}
-                  onClick={() => onNavigate?.(item.page)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 14,
-                    width: "100%",
-                    padding: "14px 20px",
-                    background: "transparent",
-                    border: "none",
-                    borderTop: idx > 0 ? `1px solid ${C.border}` : "none",
-                    cursor: "pointer",
-                    textAlign: "left",
-                    transition: "background-color 150ms ease",
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--brand-tint)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                <article
+                  key={item.id}
+                  aria-hidden={!isCenter}
+                  onClick={isSide ? () => setActiveIndex(idx) : undefined}
+                  className={`uc-news-card uc-news-card-${pos}`}
                 >
-                  <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 8,
-                      background: C.brandTint,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Icon size={17} color={C.brand} />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 8 }}>
+                      <h4 style={{ fontSize: 16, fontWeight: 700, color: C.tx, margin: 0, lineHeight: 1.3 }}>
+                        {item.title}
+                      </h4>
+                      <Badge
+                        label={item.type === "news" ? "News" : "Event"}
+                        color={item.type === "news" ? "var(--brand-primary)" : "var(--success-text)"}
+                        bg={item.type === "news" ? "var(--brand-tint)" : "var(--success-bg)"}
+                      />
+                    </div>
+                    <p style={{ fontSize: 13, fontWeight: 600, color: C.brand, margin: "0 0 10px" }}>
+                      {item.societyName}
+                    </p>
+                    <p className="uc-quote uc-news-clamp" style={{ fontSize: 13, color: C.txS, margin: 0, lineHeight: 1.55 }}>
+                      {item.description}
+                    </p>
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <p style={{ fontSize: 14, fontWeight: 700, color: C.tx, margin: 0 }}>{item.label}</p>
-                    <p style={{ fontSize: 12, color: C.txM, margin: "2px 0 0" }}>{item.desc}</p>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, paddingTop: 12, borderTop: `1px solid ${C.border}` }}>
+                    <p style={{ fontSize: 12, color: C.txM, margin: 0, fontWeight: 600 }}>
+                      {item.eventTimings || item.venue
+                        ? `Scheduled: ${[item.eventTimings, item.venue].filter(Boolean).join(" at ")}`
+                        : "Official campus notice"}
+                    </p>
+                    <span className="tabular-nums" style={{ fontSize: 12, color: C.txM, flexShrink: 0 }}>
+                      {new Date(item.createdAt).toLocaleDateString()}
+                    </span>
                   </div>
-                  <ChevronRight size={16} color={C.txM} />
-                </button>
+                </article>
               );
             })}
           </div>
+        )}
+      </section>
+
+      {mySubmissions.length > 0 && (
+        <div
+          style={{
+            ...cardStyle({ padding: "10px 16px", marginTop: 14 }),
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            flexWrap: "wrap",
+          }}
+        >
+          <span style={{ fontSize: 13, fontWeight: 700, color: C.tx }}>Your Society Submissions</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            {mySubmissions.map((sub) => (
+              <div key={sub.id} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontSize: 12, color: C.txS, fontWeight: 600 }}>{sub.title}</span>
+                <StatusBadge status={sub.status === "published" ? "approved" : sub.status} />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

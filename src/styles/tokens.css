@@ -41,6 +41,7 @@
 :root {
   color-scheme: light;
   --font-sans: "Raleway", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* 60% Dominant Surfaces */
   --bg-canvas: #F8FAFC;
@@ -82,6 +83,40 @@
 
   --neutral-bg: #F1F5F9;
   --neutral-text: #475569;
+
+  /* Derived surface overlays & tinted shadows */
+  --text-on-brand-muted: rgba(255, 255, 255, 0.78);
+  --overlay-scrim: rgba(15, 23, 42, 0.48);
+  --shadow-surface: 0 1px 2px rgba(30, 41, 59, 0.06);
+  --shadow-cta: 0 2px 8px rgba(217, 78, 43, 0.28);
+  --shadow-brand: 0 2px 8px rgba(54, 79, 199, 0.24);
+  --shadow-dialog: 0 16px 40px rgba(30, 41, 59, 0.16);
+  --fade-surface-right: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(248, 250, 252, 0.25) 35%,
+    rgba(248, 250, 252, 0.72) 70%,
+    var(--bg-canvas) 100%
+  );
+
+  /* Avatar tokens from core hues */
+  --avatar-1: #3B5BDB;
+  --avatar-2: #364FC7;
+  --avatar-3: #059669;
+  --avatar-4: #D97706;
+  --avatar-5: #F06543;
+  --avatar-6: #475569;
+
+  /* Spacing & container scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --container-max: 1120px;
+  --container-narrow: 760px;
 
   /* Restrained Radii */
   --radius-sm: 6px;
@@ -128,4 +163,13 @@
 
   --neutral-bg: #171717;
   --neutral-text: #D4D4D8;
+
+  /* Pitch-black dark mode overlays & tinted shadows (no gradients) */
+  --text-on-brand-muted: rgba(255, 255, 255, 0.78);
+  --overlay-scrim: rgba(0, 0, 0, 0.76);
+  --shadow-surface: none;
+  --shadow-cta: 0 2px 8px rgba(217, 78, 43, 0.35);
+  --shadow-brand: 0 2px 8px rgba(54, 79, 199, 0.32);
+  --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.75);
+  --fade-surface-right: none;
 }

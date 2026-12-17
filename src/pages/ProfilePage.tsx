@@ -137,14 +137,15 @@ export function ProfilePage({
   };
 
   return (
-    <div className="pageAnim" style={{ padding: 28, maxWidth: 740, margin: "0 auto" }}>
+    <div className="pageAnim uc-page-narrow">
       <Tabs tabs={tabs} active={tab} onSelect={(t) => { setStatusMsg(null); setTab(t); }} />
       {statusMsg && (
         <div
+          role={statusMsg.type === "err" ? "alert" : "status"}
           style={{
             marginBottom: 16,
             padding: "10px 14px",
-            borderRadius: 6,
+            borderRadius: "var(--radius-sm)",
             fontSize: 13,
             fontWeight: 600,
             background: statusMsg.type === "ok" ? C.successBg : C.dangerBg,
@@ -163,7 +164,9 @@ export function ProfilePage({
             <div style={{ flex: 1, minWidth: 200 }}>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: C.tx, margin: 0 }}>{profile.name}</h2>
               {profile.username && (
-                <p style={{ color: C.brand, fontSize: 13, fontWeight: 600, margin: "2px 0 0" }}>@{profile.username}</p>
+                <p className="code-id" style={{ color: C.brand, fontSize: 13, fontWeight: 600, margin: "2px 0 0" }}>
+                  @{profile.username}
+                </p>
               )}
               <p style={{ color: C.txM, fontSize: 14, margin: "4px 0 8px" }}>
                 {profile.department}, Semester {profile.semester}
@@ -179,7 +182,7 @@ export function ProfilePage({
               { label: "Resources Listed", value: stats.resources, icon: Package },
             ].map((s) => (
               <div key={s.label} style={cardStyle({ textAlign: "center", padding: 16 })}>
-                <s.icon size={20} color={C.brand} style={{ marginBottom: 8 }} />
+                <s.icon size={20} color={C.brand} aria-hidden="true" style={{ marginBottom: 8 }} />
                 <p className="tabular-nums" style={{ fontSize: 24, fontWeight: 700, color: C.tx, margin: 0 }}>{s.value}</p>
                 <p style={{ fontSize: 12, color: C.txM, margin: "4px 0 0" }}>{s.label}</p>
               </div>
@@ -192,30 +195,31 @@ export function ProfilePage({
         <div style={cardStyle()}>
           <h3 style={{ fontSize: 17, fontWeight: 700, color: C.tx, margin: "0 0 20px" }}>Edit Profile</h3>
           <div className="uc-grid-2">
-            <FormField label="Display Name">
-              <input style={inp} value={editForm.name} onChange={(e) => upd("name", e.target.value)} />
+            <FormField label="Display Name" htmlFor="prof-name">
+              <input id="prof-name" style={inp} value={editForm.name} onChange={(e) => upd("name", e.target.value)} />
             </FormField>
-            <FormField label="Username (handle)">
-              <input style={inp} value={editForm.username} onChange={(e) => upd("username", e.target.value)} placeholder="e.g. raeyyan" />
+            <FormField label="Username (handle)" htmlFor="prof-username">
+              <input id="prof-username" className="code-id" style={inp} value={editForm.username} onChange={(e) => upd("username", e.target.value)} placeholder="e.g. raeyyan" />
             </FormField>
           </div>
-          <FormField label="Bio">
+          <FormField label="Bio" htmlFor="prof-bio">
             <textarea
+              id="prof-bio"
               style={{ ...inp, height: 90, resize: "vertical", lineHeight: 1.5 }}
               value={editForm.bio}
               onChange={(e) => upd("bio", e.target.value)}
             />
           </FormField>
           <div className="uc-grid-2">
-            <FormField label="Department">
-              <select style={inp} value={editForm.dept} onChange={(e) => upd("dept", e.target.value)}>
+            <FormField label="Department" htmlFor="prof-dept">
+              <select id="prof-dept" style={inp} value={editForm.dept} onChange={(e) => upd("dept", e.target.value)}>
                 {depts.map((d) => (
                   <option key={d}>{d}</option>
                 ))}
               </select>
             </FormField>
-            <FormField label="Current Semester">
-              <select style={inp} value={editForm.semester} onChange={(e) => upd("semester", e.target.value)}>
+            <FormField label="Current Semester" htmlFor="prof-sem">
+              <select id="prof-sem" style={inp} value={editForm.semester} onChange={(e) => upd("semester", e.target.value)}>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                   <option key={s} value={s}>
                     Semester {s}
@@ -225,11 +229,11 @@ export function ProfilePage({
             </FormField>
           </div>
           <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
-            <button onClick={saveProfile} style={btnP}>
-              <Check size={15} /> Save Profile
+            <button type="button" onClick={saveProfile} style={btnP}>
+              <Check size={15} aria-hidden="true" /> Save Profile
             </button>
-            <button style={btnS} onClick={() => setTab("view")}>
-              <X size={15} /> Cancel
+            <button type="button" style={btnS} onClick={() => setTab("view")}>
+              <X size={15} aria-hidden="true" /> Cancel
             </button>
           </div>
         </div>
@@ -251,33 +255,40 @@ export function ProfilePage({
               label: "Allow partner requests",
               desc: "Let other students send you study partner requests",
             },
-          ].map((s) => (
-            <div
-              key={s.key}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 0",
-                borderBottom: `1px solid ${C.border}`,
-              }}
-            >
-              <div>
-                <p style={{ fontSize: 14, fontWeight: 600, color: C.tx, margin: 0 }}>{s.label}</p>
-                <p style={{ fontSize: 12, color: C.txM, margin: "3px 0 0" }}>{s.desc}</p>
-              </div>
-              <button
-                onClick={() => togglePrivacy(s.key)}
-                aria-label={s.label}
-                style={{ background: "none", border: "none", cursor: "pointer", color: privacySettings[s.key] ? C.brand : "#94A3B8" }}
+          ].map((s) => {
+            const pressed = Boolean(privacySettings[s.key]);
+            return (
+              <div
+                key={s.key}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "14px 0",
+                  borderBottom: `1px solid ${C.border}`,
+                  gap: 12,
+                }}
               >
-                {privacySettings[s.key] ? <ToggleRight size={28} /> : <ToggleLeft size={28} />}
-              </button>
-            </div>
-          ))}
+                <div style={{ minWidth: 0 }}>
+                  <p style={{ fontSize: 14, fontWeight: 600, color: C.tx, margin: 0 }}>{s.label}</p>
+                  <p style={{ fontSize: 12, color: C.txM, margin: "3px 0 0" }}>{s.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  aria-pressed={pressed}
+                  onClick={() => togglePrivacy(s.key)}
+                  aria-label={s.label}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: pressed ? C.brand : C.txM, flexShrink: 0 }}
+                >
+                  {pressed ? <ToggleRight size={28} aria-hidden="true" /> : <ToggleLeft size={28} aria-hidden="true" />}
+                </button>
+              </div>
+            );
+          })}
           <div style={{ marginTop: 20 }}>
-            <FormField label="Profile Visibility">
+            <FormField label="Profile Visibility" htmlFor="prof-visibility">
               <select
+                id="prof-visibility"
                 style={{ ...inp, maxWidth: 260 }}
                 value={String(privacySettings.profileVisibility)}
                 onChange={(e) => setPrivacySettings((p) => ({ ...p, profileVisibility: e.target.value }))}
@@ -287,33 +298,37 @@ export function ProfilePage({
                 <option value="private">Private: Hidden</option>
               </select>
             </FormField>
-            <button onClick={savePrivacy} style={{ ...btnP, marginTop: 4 }}>
-              <Check size={15} /> Save Privacy Settings
+            <button type="button" onClick={savePrivacy} style={{ ...btnP, marginTop: 4 }}>
+              <Check size={15} aria-hidden="true" /> Save Privacy Settings
             </button>
           </div>
           <div style={{ marginTop: 24, paddingTop: 20, borderTop: `1px solid ${C.border}` }}>
             <h3 style={{ fontSize: 17, fontWeight: 700, color: C.tx, margin: "0 0 4px" }}>Change Password</h3>
             <p style={{ color: C.txM, fontSize: 13, marginBottom: 16 }}>Update your account security credentials.</p>
-            <FormField label="Current Password">
+            <FormField label="Current Password" htmlFor="pw-current">
               <input
+                id="pw-current"
                 type="password"
+                autoComplete="current-password"
                 style={{ ...inp, maxWidth: 320 }}
                 placeholder="Current password"
                 value={pwForm.currentPassword}
                 onChange={(e) => setPwForm((p) => ({ ...p, currentPassword: e.target.value }))}
               />
             </FormField>
-            <FormField label="New Password">
+            <FormField label="New Password" htmlFor="pw-new">
               <input
+                id="pw-new"
                 type="password"
+                autoComplete="new-password"
                 style={{ ...inp, maxWidth: 320 }}
                 placeholder="Min 3 characters"
                 value={pwForm.newPassword}
                 onChange={(e) => setPwForm((p) => ({ ...p, newPassword: e.target.value }))}
               />
             </FormField>
-            <button style={{ ...btnP, marginTop: 8 }} onClick={updatePassword}>
-              <KeyRound size={15} /> Update Password
+            <button type="button" style={{ ...btnP, marginTop: 8 }} onClick={updatePassword}>
+              <KeyRound size={15} aria-hidden="true" /> Update Password
             </button>
           </div>
         </div>

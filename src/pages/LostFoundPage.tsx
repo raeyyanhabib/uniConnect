@@ -21,6 +21,7 @@ export function LostFoundPage() {
   const [reportType, setReportType] = useState("Lost");
   const [descInput, setDescInput] = useState("");
   const [locInput, setLocInput] = useState("");
+  const [reportError, setReportError] = useState("");
 
   useEffect(() => {
     const fetchItems = async () => {
@@ -47,14 +48,18 @@ export function LostFoundPage() {
   }, []);
 
   const submitReport = async () => {
-    if (!descInput || !locInput) return alert("Description and Location are required");
+    setReportError("");
+    if (!descInput.trim() || !locInput.trim()) {
+      setReportError("Description and location are required.");
+      return;
+    }
     try {
       await api.post("/api/lost-found", { type: reportType, description: descInput, location: locInput });
       setShowReport(false);
       setDescInput("");
       setLocInput("");
-    } catch (err) {
-      console.error(err);
+    } catch (err: unknown) {
+      setReportError(err instanceof Error ? err.message : "Failed to submit report");
     }
   };
 
@@ -71,7 +76,7 @@ export function LostFoundPage() {
   );
 
   return (
-    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
+    <div className="pageAnim uc-page">
       {showReport && (
         <Modal title={`Report ${reportType} Item`} onClose={() => setShowReport(false)}>
           <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
@@ -80,17 +85,19 @@ export function LostFoundPage() {
               return (
                 <button
                   key={t}
+                  type="button"
                   onClick={() => setReportType(t)}
                   style={{
                     flex: 1,
                     padding: "9px 16px",
-                    borderRadius: 6,
+                    borderRadius: "var(--radius-sm)",
                     border: `1px solid ${selected ? C.brand : C.border}`,
                     background: selected ? C.brandTint : C.surface,
                     color: selected ? C.brand : C.txS,
                     cursor: "pointer",
                     fontWeight: 600,
                     fontSize: 13,
+                    whiteSpace: "nowrap",
                   }}
                 >
                   {t}
@@ -98,30 +105,37 @@ export function LostFoundPage() {
               );
             })}
           </div>
-          <FormField label="Description">
+          <FormField label="Description" htmlFor="lf-desc">
             <textarea
+              id="lf-desc"
               style={{ ...inp, height: 80, resize: "none" }}
               value={descInput}
               onChange={(e) => setDescInput(e.target.value)}
-              placeholder="Describe the item in detail (color, brand, features)…"
+              placeholder="Describe the item in detail (color, brand, features)..."
             />
           </FormField>
-          <FormField label="Location">
+          <FormField label="Location" htmlFor="lf-loc">
             <input
+              id="lf-loc"
               style={inp}
               value={locInput}
               onChange={(e) => setLocInput(e.target.value)}
-              placeholder="Where was it lost/found?"
+              placeholder="Where was it lost or found?"
             />
           </FormField>
           <FormField label="Upload Image (optional)">
-            <div style={{ border: `1px dashed ${C.borderLight}`, borderRadius: 8, padding: "18px 16px", textAlign: "center", background: C.base, cursor: "pointer" }}>
-              <Image size={20} color={C.txM} style={{ marginBottom: 6 }} />
-              <p style={{ color: C.txM, fontSize: 12, margin: 0 }}>Click to upload image</p>
+            <div style={{ border: `1px dashed ${C.borderLight}`, borderRadius: "var(--radius-md)", padding: "18px 16px", textAlign: "center", background: C.base }}>
+              <Image size={20} color={C.txM} aria-hidden="true" style={{ marginBottom: 6 }} />
+              <p style={{ color: C.txM, fontSize: 12, margin: 0 }}>Optional image attachment</p>
             </div>
           </FormField>
-          <button onClick={submitReport} style={{ ...btnP, marginTop: 8, width: "100%", justifyContent: "center" }}>
-            <Flag size={15} /> Submit Report
+          {reportError && (
+            <div role="alert" style={{ marginBottom: 12, padding: "8px 12px", borderRadius: "var(--radius-sm)", background: C.dangerBg, color: C.dangerText, fontSize: 13 }}>
+              {reportError}
+            </div>
+          )}
+          <button type="button" onClick={submitReport} style={{ ...btnP, marginTop: 4, width: "100%", justifyContent: "center" }}>
+            <Flag size={15} aria-hidden="true" /> Submit Report
           </button>
         </Modal>
       )}
@@ -130,8 +144,8 @@ export function LostFoundPage() {
         title="Lost & Found"
         subtitle="Help reunite students with their belongings"
         action={
-          <button onClick={() => setShowReport(true)} style={btnP}>
-            <Plus size={16} /> Report Item
+          <button type="button" onClick={() => setShowReport(true)} style={btnP}>
+            <Plus size={16} aria-hidden="true" /> Report Item
           </button>
         }
       />
@@ -142,16 +156,18 @@ export function LostFoundPage() {
           return (
             <button
               key={f}
+              type="button"
               onClick={() => setFilter(f)}
               style={{
                 padding: "7px 14px",
-                borderRadius: 6,
+                borderRadius: "var(--radius-sm)",
                 border: `1px solid ${selected ? C.brand : C.border}`,
                 background: selected ? C.brandTint : C.surface,
                 color: selected ? C.brand : C.txS,
                 cursor: "pointer",
                 fontSize: 13,
                 fontWeight: selected ? 700 : 500,
+                whiteSpace: "nowrap",
               }}
             >
               {f}
@@ -162,15 +178,8 @@ export function LostFoundPage() {
 
       <div className="uc-grid-2">
         {filtered.map((item) => (
-          <div
-            key={item.itemId}
-            className="cardHover"
-            style={{
-              ...cardStyle(),
-              borderLeft: `3px solid ${item.type === "Lost" ? "#DC2626" : "#059669"}`,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
+          <div key={item.itemId} className="cardHover" style={cardStyle()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10, gap: 8 }}>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <Badge
                   label={item.type}
@@ -179,24 +188,26 @@ export function LostFoundPage() {
                 />
                 <StatusBadge status={item.status} />
               </div>
-              <span className="tabular-nums" style={{ fontSize: 11, color: C.txM }}>
+              <span className="tabular-nums" style={{ fontSize: 12, color: C.txM }}>
                 {item.dateReported}
               </span>
             </div>
             <p style={{ fontSize: 14, color: C.tx, margin: "0 0 8px", fontWeight: 600, lineHeight: 1.5 }}>{item.description}</p>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
-              <MapPin size={13} color={C.txM} />
-              <span style={{ fontSize: 12, color: C.txM }}>{item.location}</span>
+              <MapPin size={13} color={C.txM} aria-hidden="true" />
+              <span style={{ fontSize: 12, color: C.txM }}>
+                {item.status === "open" ? `Open report at ${item.location}` : item.location}
+              </span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <span style={{ fontSize: 12, color: C.txM }}>Reported by: {item.reporter}</span>
               {item.status === "open" && (
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => resolveItem(item.itemId)} style={{ ...btnG, padding: "5px 12px", fontSize: 12 }}>
-                    <Check size={13} /> Mark Resolved
+                  <button type="button" onClick={() => resolveItem(item.itemId)} style={{ ...btnG, padding: "5px 12px", fontSize: 12 }}>
+                    <Check size={13} aria-hidden="true" /> Mark Resolved
                   </button>
-                  <button style={{ ...btnS, padding: "5px 12px", fontSize: 12 }}>
-                    <MessageSquare size={13} /> Contact
+                  <button type="button" style={{ ...btnS, padding: "5px 12px", fontSize: 12 }}>
+                    <MessageSquare size={13} aria-hidden="true" /> Contact
                   </button>
                 </div>
               )}

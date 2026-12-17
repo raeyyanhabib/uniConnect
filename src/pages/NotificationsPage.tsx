@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Bell, Check, Clock, Layers, MessageSquare, Package, RefreshCw, UserPlus } from "lucide-react";
 import { api } from "../services/api";
 import { C, btnS, cardStyle } from "../styles/theme";
-import { EmptyState, SectionHeader } from "../components/ui";
+import { Badge, EmptyState, SectionHeader } from "../components/ui";
 
 interface NotificationItem {
   id: string;
@@ -63,14 +63,14 @@ export function NotificationsPage({ onRefreshBadges }: { onRefreshBadges?: () =>
   };
 
   return (
-    <div className="pageAnim" style={{ padding: 28, maxWidth: 720, margin: "0 auto" }}>
+    <div className="pageAnim uc-page-narrow">
       <SectionHeader
         title="Notifications"
         subtitle={`${notifs.length} unread`}
         action={
           notifs.length > 0 ? (
-            <button onClick={markAllRead} style={{ ...btnS, padding: "7px 14px", fontSize: 12 }}>
-              <Check size={14} /> Mark all read
+            <button type="button" onClick={markAllRead} style={{ ...btnS, padding: "7px 14px", fontSize: 12 }}>
+              <Check size={14} aria-hidden="true" /> Mark all read
             </button>
           ) : undefined
         }
@@ -85,6 +85,7 @@ export function NotificationsPage({ onRefreshBadges }: { onRefreshBadges?: () =>
             return (
               <button
                 key={n.id}
+                type="button"
                 onClick={() => markRead(n.id)}
                 style={{
                   width: "100%",
@@ -100,10 +101,11 @@ export function NotificationsPage({ onRefreshBadges }: { onRefreshBadges?: () =>
                 }}
               >
                 <div
+                  aria-hidden="true"
                   style={{
                     width: 36,
                     height: 36,
-                    borderRadius: 8,
+                    borderRadius: "var(--radius-md)",
                     background: info.bg,
                     display: "flex",
                     alignItems: "center",
@@ -113,13 +115,13 @@ export function NotificationsPage({ onRefreshBadges }: { onRefreshBadges?: () =>
                 >
                   <Icon size={17} color={info.color} />
                 </div>
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontSize: 13, color: C.tx, margin: 0, fontWeight: 700 }}>{n.content}</p>
-                  <p className="tabular-nums" style={{ fontSize: 11, color: C.txM, margin: "3px 0 0" }}>
+                  <p className="tabular-nums" style={{ fontSize: 12, color: C.txM, margin: "3px 0 0" }}>
                     {n.time}
                   </p>
                 </div>
-                <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.accent, flexShrink: 0 }} />
+                <Badge label="Unread" color="var(--accent-cta)" bg="var(--accent-tint)" />
               </button>
             );
           })}

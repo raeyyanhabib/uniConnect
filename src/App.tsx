@@ -20,6 +20,7 @@ import { ResourcesPage } from "./pages/ResourcesPage";
 import { StudyGroupsPage } from "./pages/StudyGroupsPage";
 import { StudyPartnersPage } from "./pages/StudyPartnersPage";
 import { api, setToken } from "./services/api";
+import { C } from "./styles/theme";
 import type { User } from "./types";
 
 export default function App() {
@@ -37,6 +38,30 @@ export default function App() {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("uc_theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      login: "Sign In | UniConnect",
+      adminLogin: "Admin Portal | UniConnect",
+      register: "Create Account | UniConnect",
+      verifyStudent: "Verify Student Email | UniConnect",
+      resetPassword: "Reset Password | UniConnect",
+      dashboard: "Dashboard | UniConnect",
+      studyPartners: "Study Partners | UniConnect",
+      studyGroups: "Study Groups | UniConnect",
+      resources: "Resources | UniConnect",
+      messages: "Messages | UniConnect",
+      notifications: "Notifications | UniConnect",
+      lostFound: "Lost & Found | UniConnect",
+      profile: "Profile | UniConnect",
+      adminDashboard: "Admin Dashboard | UniConnect",
+      adminNewsEvents: "University News & Events | UniConnect",
+      adminUsers: "Manage Users | UniConnect",
+      adminResources: "Resource Listings | UniConnect",
+      adminReports: "Platform Reports | UniConnect",
+    };
+    document.title = titles[currentPage] || "UniConnect";
+  }, [currentPage]);
 
   const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
 
@@ -123,6 +148,7 @@ export default function App() {
     return (
       <>
         <button
+          type="button"
           onClick={toggleTheme}
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
           style={{
@@ -130,19 +156,20 @@ export default function App() {
             top: 16,
             right: 16,
             zIndex: 50,
-            background: "var(--bg-surface)",
-            color: "var(--text-primary)",
-            border: "1px solid var(--border-subtle)",
-            borderRadius: 6,
+            background: C.surface,
+            color: C.tx,
+            border: `1px solid ${C.border}`,
+            borderRadius: "var(--radius-sm)",
             minWidth: 42,
             minHeight: 42,
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
+            whiteSpace: "nowrap",
             cursor: "pointer",
           }}
         >
-          {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
         </button>
         {currentPage === "login" && <LoginPage onLogin={handleLogin} onNavigate={handleNavigate} />}
         {currentPage === "adminLogin" && <AdminLoginPage onLogin={handleLogin} onNavigate={handleNavigate} />}

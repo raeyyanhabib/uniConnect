@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Star, X } from "lucide-react";
 import { C, cardStyle } from "../../styles/theme";
 import type { Resource, TabData, User } from "../../types";
@@ -13,10 +13,18 @@ export function Avatar({ name, size = 36 }: { name?: string; size?: number }) {
         .slice(0, 2)
         .toUpperCase()
     : "?";
-  const colors = ["#3B5BDB", "#0F766E", "#6D28D9", "#B45309", "#1D4ED8", "#BE185D"];
+  const colors = [
+    "var(--avatar-1)",
+    "var(--avatar-2)",
+    "var(--avatar-3)",
+    "var(--avatar-4)",
+    "var(--avatar-5)",
+    "var(--avatar-6)",
+  ];
   const colorIndex = name ? name.charCodeAt(0) % colors.length : 0;
   return (
     <div
+      aria-hidden="true"
       style={{
         width: size,
         height: size,
@@ -26,8 +34,8 @@ export function Avatar({ name, size = 36 }: { name?: string; size?: number }) {
         alignItems: "center",
         justifyContent: "center",
         fontWeight: 700,
-        fontSize: Math.max(11, size * 0.36),
-        color: "#FFFFFF",
+        fontSize: Math.max(12, size * 0.36),
+        color: C.textOnBrand,
         flexShrink: 0,
       }}
     >
@@ -78,13 +86,14 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function StarRating({ rating = 0, size = 14 }: { rating?: number; size?: number }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 2 }} aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
           size={size}
-          fill={i <= Math.round(rating) ? "#F59E0B" : "none"}
-          color={i <= Math.round(rating) ? "#F59E0B" : "#CBD5E1"}
+          aria-hidden="true"
+          fill={i <= Math.round(rating) ? "var(--status-pending)" : "none"}
+          color={i <= Math.round(rating) ? "var(--status-pending)" : "var(--border-hover)"}
         />
       ))}
       <span className="tabular-nums" style={{ color: C.txM, fontSize: 12, fontWeight: 600, marginLeft: 4 }}>
@@ -114,7 +123,7 @@ export function SectionHeader({
         marginBottom: 20,
       }}
     >
-      <div>
+      <div style={{ minWidth: 0 }}>
         <h2 style={{ fontSize: 22, fontWeight: 700, color: C.tx, margin: 0, letterSpacing: "-0.02em" }}>{title}</h2>
         {subtitle && <p style={{ color: C.txM, fontSize: 14, margin: "4px 0 0" }}>{subtitle}</p>}
       </div>
@@ -134,6 +143,7 @@ export function Tabs({
 }) {
   return (
     <div
+      role="tablist"
       style={{
         display: "flex",
         gap: 4,
@@ -147,6 +157,9 @@ export function Tabs({
         return (
           <button
             key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
             className="tabBtn"
             onClick={() => onSelect(t.id)}
             style={{
@@ -172,9 +185,9 @@ export function Tabs({
                 className="tabular-nums"
                 style={{
                   background: isActive ? C.brandTint : C.neutralBg,
-                  borderRadius: 6,
+                  borderRadius: "var(--radius-sm)",
                   padding: "1px 7px",
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 700,
                   color: isActive ? C.brand : C.txM,
                 }}
@@ -193,7 +206,7 @@ export function StatCard({
   label,
   value,
   icon: Icon,
-  color = "#3B5BDB",
+  color = "var(--brand-primary)",
   sub,
 }: {
   label: string;
@@ -203,9 +216,9 @@ export function StatCard({
   sub?: React.ReactNode;
 }) {
   return (
-    <div style={{ ...cardStyle({ padding: "18px 20px" }), flex: 1, minWidth: 160 }}>
+    <div style={cardStyle({ padding: "18px 20px" })}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-        <div>
+        <div style={{ minWidth: 0 }}>
           <p style={{ color: C.txM, fontSize: 12, fontWeight: 600, margin: 0 }}>{label}</p>
           <p className="tabular-nums" style={{ fontSize: 28, fontWeight: 700, color: C.tx, margin: "6px 0 0", letterSpacing: "-0.02em" }}>
             {value}
@@ -213,10 +226,11 @@ export function StatCard({
           {sub && <p style={{ fontSize: 12, color: C.txM, margin: "4px 0 0" }}>{sub}</p>}
         </div>
         <div
+          aria-hidden="true"
           style={{
             width: 38,
             height: 38,
-            borderRadius: 8,
+            borderRadius: "var(--radius-md)",
             background: C.brandTint,
             display: "flex",
             alignItems: "center",
@@ -242,51 +256,112 @@ export function Modal({
   children: React.ReactNode;
   width?: number;
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const pressedOutsideRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    onCloseRef.current = onClose;
   }, [onClose]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const handleClose = () => {
+      onCloseRef.current();
+    };
+    dialog.addEventListener("close", handleClose);
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      // Remove listener before cleanup close() so StrictMode re-invocation does not unmount the modal
+      dialog.removeEventListener("close", handleClose);
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+  }, []);
+
+  const isOutsideDialog = (clientX: number, clientY: number, dialog: HTMLDialogElement) => {
+    const r = dialog.getBoundingClientRect();
+    return clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom;
+  };
+
   return (
-    <div className="overlay" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" style={{ maxWidth: width }}>
-        <div
+    <dialog
+      ref={dialogRef}
+      className="uc-dialog"
+      aria-labelledby={titleId}
+      style={{ "--dialog-width": `${width}px` } as React.CSSProperties}
+      onPointerDown={(e) => {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        pressedOutsideRef.current = isOutsideDialog(e.clientX, e.clientY, dialog);
+      }}
+      onPointerUp={(e) => {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        if (pressedOutsideRef.current && isOutsideDialog(e.clientX, e.clientY, dialog)) {
+          dialog.close();
+        }
+        pressedOutsideRef.current = false;
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "18px 24px 14px",
+          borderBottom: `1px solid ${C.border}`,
+        }}
+      >
+        <h1 id={titleId} style={{ margin: 0, fontSize: 17, fontWeight: 700, color: C.tx }}>
+          {title}
+        </h1>
+        <button
+          type="button"
+          onClick={() => dialogRef.current?.close()}
+          aria-label="Close modal"
           style={{
-            display: "flex",
+            background: "none",
+            border: "none",
+            color: C.txM,
+            cursor: "pointer",
+            padding: 8,
+            borderRadius: "var(--radius-sm)",
+            minWidth: 36,
+            minHeight: 36,
+            display: "inline-flex",
             alignItems: "center",
-            justifyContent: "space-between",
-            padding: "18px 24px 14px",
-            borderBottom: `1px solid ${C.border}`,
+            justifyContent: "center",
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: C.tx }}>{title}</h3>
-          <button
-            onClick={onClose}
-            aria-label="Close modal"
-            style={{ background: "none", border: "none", color: C.txM, cursor: "pointer", padding: 8, borderRadius: 6, minWidth: 36, minHeight: 36 }}
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div style={{ padding: "20px 24px 24px" }}>{children}</div>
+          <X size={18} />
+        </button>
       </div>
-    </div>
+      <div style={{ padding: "20px 24px 24px" }}>{children}</div>
+    </dialog>
   );
 }
 
 export function FormField({
   label,
+  htmlFor,
   children,
 }: {
   label: React.ReactNode;
+  htmlFor?: string;
   children: React.ReactNode;
 }) {
   return (
     <div style={{ marginBottom: 16 }}>
-      <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: C.tx, marginBottom: 6 }}>
+      <label htmlFor={htmlFor} style={{ display: "block", fontSize: 13, fontWeight: 600, color: C.tx, marginBottom: 6 }}>
         {label}
       </label>
       {children}
@@ -312,7 +387,7 @@ export function EmptyState({
         color: C.txM,
       }}
     >
-      <Icon size={36} style={{ opacity: 0.45, marginBottom: 12, color: C.brand }} />
+      <Icon size={36} aria-hidden="true" style={{ opacity: 0.45, marginBottom: 12, color: C.brand }} />
       <p style={{ fontSize: 16, fontWeight: 700, color: C.tx, margin: 0 }}>{title}</p>
       {subtitle && <p style={{ fontSize: 13, margin: "6px 0 18px", color: C.txM }}>{subtitle}</p>}
       {action}
@@ -340,7 +415,7 @@ export function StudentCard({
             gap: 8,
           }}
         >
-          <div>
+          <div style={{ minWidth: 0 }}>
             <p style={{ fontWeight: 700, fontSize: 15, color: C.tx, margin: 0 }}>{student.name}</p>
             <p style={{ fontSize: 12, color: C.txM, margin: "2px 0 0" }}>
               {student.department} (Sem {student.semester})
@@ -352,7 +427,7 @@ export function StudentCard({
         {student.mutualCourses && student.mutualCourses.length > 0 && (
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
             {student.mutualCourses.map((c) => (
-              <Badge key={c} label={c} color="#3B5BDB" bg="#EDF2FF" />
+              <Badge key={c} label={<span className="code-id">{c}</span>} color={C.brand} bg={C.brandTint} />
             ))}
           </div>
         )}
@@ -379,7 +454,7 @@ export function ResourceCard({
     <div className="cardHover" style={{ ...cardStyle(), display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
       <div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 10 }}>
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontWeight: 700, fontSize: 15, color: C.tx, margin: 0 }}>{resource.title}</p>
             <p style={{ fontSize: 12, color: C.txM, margin: "4px 0 0" }}>
               Owner: {resource.ownerName || resource.owner}

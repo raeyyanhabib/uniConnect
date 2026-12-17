@@ -25,6 +25,7 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
   const [discoverableStudents, setDiscoverableStudents] = useState<PartnerRecord[]>([]);
   const [incomingRequests, setIncomingRequests] = useState<PartnerRequest[]>([]);
   const [myPartners, setMyPartners] = useState<PartnerRecord[]>([]);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -45,20 +46,23 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
   }, [tab]);
 
   const sendRequest = async (userId: string) => {
+    setFeedback(null);
     try {
       await api.post("/api/partners/requests", { toId: userId });
-      alert("Partner request sent!");
+      setFeedback({ type: "ok", text: "Partner request sent." });
     } catch (err: unknown) {
-      alert("Error: " + (err instanceof Error ? err.message : "Failed to send request"));
+      setFeedback({ type: "err", text: err instanceof Error ? err.message : "Failed to send request" });
     }
   };
 
   const handleRequestAction = async (id: string, action: "accept" | "decline") => {
+    setFeedback(null);
     try {
       await api.put(`/api/partners/requests/${id}`, { action });
       setIncomingRequests((reqs) => reqs.filter((r) => r.id !== id));
       if (action === "accept") {
         setMyPartners(await api.get("/api/partners"));
+        setFeedback({ type: "ok", text: "Study partner request accepted." });
       }
     } catch (err) {
       console.error(err);
@@ -91,22 +95,42 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
   ];
 
   return (
-    <div className="pageAnim" style={{ padding: 28, maxWidth: 1120, margin: "0 auto" }}>
+    <div className="pageAnim uc-page">
       <SectionHeader title="Study Partners" subtitle="Find and connect with students who share your courses" />
-      <Tabs tabs={tabs} active={tab} onSelect={setTab} />
+      <Tabs tabs={tabs} active={tab} onSelect={(t) => { setFeedback(null); setTab(t); }} />
+
+      {feedback && (
+        <div
+          role={feedback.type === "err" ? "alert" : "status"}
+          style={{
+            marginBottom: 16,
+            padding: "10px 14px",
+            borderRadius: "var(--radius-sm)",
+            fontSize: 13,
+            fontWeight: 600,
+            background: feedback.type === "ok" ? C.successBg : C.dangerBg,
+            color: feedback.type === "ok" ? C.successText : C.dangerText,
+            border: `1px solid ${feedback.type === "ok" ? C.successBorder : C.dangerBorder}`,
+          }}
+        >
+          {feedback.text}
+        </div>
+      )}
+
       {tab === "search" && (
         <div>
           <div style={{ display: "flex", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
             <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <Search size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
+              <Search size={16} aria-hidden="true" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.txM }} />
               <input
+                aria-label="Search partners"
                 style={{ ...inp, paddingLeft: 36 }}
-                placeholder="Search by name, department, or course…"
+                placeholder="Search by name, department, or course..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <select style={{ ...inp, width: 200 }} value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
+            <select aria-label="Filter by department" style={{ ...inp, width: 200 }} value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
               {depts.map((d) => (
                 <option key={d}>{d}</option>
               ))}
@@ -121,8 +145,8 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
                   student.status === "blocked" ? (
                     <Badge label="Account Blocked" color="var(--danger-text)" bg="var(--danger-bg)" />
                   ) : (
-                    <button onClick={() => sendRequest(student.id)} style={{ ...btnP, padding: "7px 14px", fontSize: 12 }}>
-                      <UserPlus size={14} /> Send Request
+                    <button type="button" onClick={() => sendRequest(student.id)} style={{ ...btnP, padding: "7px 14px", fontSize: 12 }}>
+                      <UserPlus size={14} aria-hidden="true" /> Send Request
                     </button>
                   )
                 }
@@ -156,16 +180,16 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
                     {req.fromDept} (Sem {req.fromSemester})
                   </p>
                   <p style={{ fontSize: 12, color: C.txM, margin: 0 }}>
-                    Requested on {new Date(req.createdAt).toLocaleDateString()}
+                    Action needed: waiting for your response since {new Date(req.createdAt).toLocaleDateString()}
                   </p>
                 </div>
                 <StarRating rating={req.avgRating || 0} />
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => handleRequestAction(req.id, "accept")} style={btnG}>
-                    <Check size={14} /> Accept
+                  <button type="button" onClick={() => handleRequestAction(req.id, "accept")} style={btnG}>
+                    <Check size={14} aria-hidden="true" /> Accept
                   </button>
-                  <button onClick={() => handleRequestAction(req.id, "decline")} style={btnD}>
-                    <X size={14} /> Decline
+                  <button type="button" onClick={() => handleRequestAction(req.id, "decline")} style={btnD}>
+                    <X size={14} aria-hidden="true" /> Decline
                   </button>
                 </div>
               </div>
@@ -182,11 +206,11 @@ export function StudyPartnersPage({ onNavigate }: { onNavigate: (p: string) => v
               student={partner}
               actionEl={
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => onNavigate("messages")} style={{ ...btnBrand, padding: "7px 14px", fontSize: 12 }}>
-                    <MessageSquare size={14} /> Message
+                  <button type="button" onClick={() => onNavigate("messages")} style={{ ...btnBrand, padding: "7px 14px", fontSize: 12 }}>
+                    <MessageSquare size={14} aria-hidden="true" /> Message
                   </button>
-                  <button onClick={() => removePartner(partner.id)} style={{ ...btnD, padding: "7px 12px", fontSize: 12 }}>
-                    <UserMinus size={14} />
+                  <button type="button" aria-label={`Remove ${partner.name}`} onClick={() => removePartner(partner.id)} style={{ ...btnD, padding: "7px 12px", fontSize: 12 }}>
+                    <UserMinus size={14} aria-hidden="true" />
                   </button>
                 </div>
               }

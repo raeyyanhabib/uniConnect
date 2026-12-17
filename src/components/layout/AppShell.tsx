@@ -127,7 +127,9 @@ function Sidebar({
           UniConnect
         </span>
         <button
+          type="button"
           className="uc-mobile-menu-btn"
+          aria-label="Close navigation menu"
           onClick={onCloseMobile}
           style={{ background: "none", border: "none", color: C.txM, cursor: "pointer", padding: 4 }}
         >
@@ -135,7 +137,7 @@ function Sidebar({
         </button>
       </div>
 
-      <div style={{ flex: 1, overflowY: "auto", padding: "14px 12px" }}>
+      <nav aria-label="Primary" style={{ flex: 1, overflowY: "auto", padding: "14px 12px" }}>
         {groups.map((group) => (
           <div key={group.label} style={{ marginBottom: 20 }}>
             <p
@@ -161,6 +163,8 @@ function Sidebar({
               return (
                 <button
                   key={item.id}
+                  type="button"
+                  aria-current={active ? "page" : undefined}
                   className={`sideNavItem${active ? " sideNavActive" : ""}`}
                   onClick={() => go(item.id)}
                   style={{
@@ -170,27 +174,28 @@ function Sidebar({
                     width: "100%",
                     background: active ? C.brandTint : "transparent",
                     border: "none",
-                    borderRadius: 6,
+                    borderRadius: "var(--radius-sm)",
                     padding: "9px 10px",
                     color: active ? C.brand : C.txS,
                     cursor: "pointer",
                     fontSize: 13,
                     fontWeight: active ? 700 : 500,
+                    whiteSpace: "nowrap",
                     textAlign: "left",
                   }}
                 >
-                  <Icon size={16} />
-                  <span style={{ flex: 1 }}>{item.label}</span>
+                  <Icon size={16} aria-hidden="true" />
+                  <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis" }}>{item.label}</span>
                   {badgeCount > 0 && (
                     <span
                       className="tabular-nums"
                       style={{
                         background: C.accent,
-                        borderRadius: 6,
+                        borderRadius: "var(--radius-sm)",
                         padding: "1px 6px",
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: 700,
-                        color: "#FFFFFF",
+                        color: C.textOnBrand,
                       }}
                     >
                       {badgeCount}
@@ -201,11 +206,13 @@ function Sidebar({
             })}
           </div>
         ))}
-      </div>
+      </nav>
 
       <div style={{ padding: "12px", borderTop: `1px solid ${C.border}` }}>
         {!isAdmin && (
           <button
+            type="button"
+            aria-current={currentPage === "profile" ? "page" : undefined}
             className={`sideNavItem${currentPage === "profile" ? " sideNavActive" : ""}`}
             onClick={() => go("profile")}
             style={{
@@ -215,20 +222,22 @@ function Sidebar({
               width: "100%",
               background: currentPage === "profile" ? C.brandTint : "transparent",
               border: "none",
-              borderRadius: 6,
+              borderRadius: "var(--radius-sm)",
               padding: "9px 10px",
               color: currentPage === "profile" ? C.brand : C.txS,
               cursor: "pointer",
               fontSize: 13,
               fontWeight: currentPage === "profile" ? 700 : 500,
+              whiteSpace: "nowrap",
               textAlign: "left",
               marginBottom: 4,
             }}
           >
-            <UserIcon size={16} /> Profile
+            <UserIcon size={16} aria-hidden="true" /> Profile
           </button>
         )}
         <button
+          type="button"
           className="sideNavItem"
           onClick={() => go("login")}
           style={{
@@ -238,27 +247,30 @@ function Sidebar({
             width: "100%",
             background: "transparent",
             border: "none",
-            borderRadius: 6,
+            borderRadius: "var(--radius-sm)",
             padding: "9px 10px",
             color: C.dangerText,
             cursor: "pointer",
             fontSize: 13,
             fontWeight: 600,
+            whiteSpace: "nowrap",
             textAlign: "left",
           }}
         >
-          <LogOut size={16} /> Sign Out
+          <LogOut size={16} aria-hidden="true" /> Sign Out
         </button>
-        <div style={{ display: "flex", gap: 12, padding: "8px 10px 0", fontSize: 11, color: C.txM }}>
+        <div style={{ display: "flex", gap: 12, padding: "8px 10px 0", fontSize: 12, color: C.txM }}>
           <button
+            type="button"
             onClick={() => onOpenLegal("privacy")}
-            style={{ background: "none", border: "none", padding: 0, color: C.txM, cursor: "pointer", fontSize: 11, textDecoration: "underline" }}
+            style={{ background: "none", border: "none", padding: 0, color: C.txM, cursor: "pointer", fontSize: 12, textDecoration: "underline", whiteSpace: "nowrap" }}
           >
             Privacy Policy
           </button>
           <button
+            type="button"
             onClick={() => onOpenLegal("terms")}
-            style={{ background: "none", border: "none", padding: 0, color: C.txM, cursor: "pointer", fontSize: 11, textDecoration: "underline" }}
+            style={{ background: "none", border: "none", padding: 0, color: C.txM, cursor: "pointer", fontSize: 12, textDecoration: "underline", whiteSpace: "nowrap" }}
           >
             Terms
           </button>
@@ -304,6 +316,7 @@ function TopBar({
   };
   return (
     <header
+      className="uc-topbar"
       style={{
         height: 60,
         background: C.surface,
@@ -312,110 +325,139 @@ function TopBar({
         alignItems: "center",
         justifyContent: "space-between",
         padding: "0 24px",
+        gap: 12,
         flexShrink: 0,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
         <button
+          type="button"
           className="uc-mobile-menu-btn"
+          aria-label="Open navigation menu"
           onClick={onOpenMobile}
-          style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 6, color: C.tx, cursor: "pointer", padding: 6 }}
+          style={{
+            background: "none",
+            border: `1px solid ${C.border}`,
+            borderRadius: "var(--radius-sm)",
+            color: C.tx,
+            cursor: "pointer",
+            padding: 6,
+            flexShrink: 0,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         >
-          <Menu size={18} />
+          <Menu size={18} aria-hidden="true" />
         </button>
-        <h1 style={{ fontSize: 16, fontWeight: 700, color: C.tx, margin: 0 }}>
+        <h1 style={{ fontSize: 16, fontWeight: 700, color: C.tx, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>
           {pageLabels[currentPage] || "UniConnect"}
         </h1>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div className="uc-topbar-actions" style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
         <button
+          type="button"
+          className="uc-topbar-icon-btn"
           onClick={onToggleTheme}
           style={{
             background: C.base,
             border: `1px solid ${C.border}`,
-            borderRadius: 6,
+            borderRadius: "var(--radius-sm)",
             color: C.txS,
             cursor: "pointer",
             minWidth: 40,
             minHeight: 40,
+            padding: "0 10px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
           }}
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         >
-          {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
         </button>
 
         <button
+          type="button"
+          className="uc-topbar-icon-btn"
           onClick={() => onNavigate("notifications")}
           style={{
             background: C.base,
             border: `1px solid ${C.border}`,
-            borderRadius: 6,
+            borderRadius: "var(--radius-sm)",
             color: C.txS,
             cursor: "pointer",
-            position: "relative",
             minWidth: 40,
             minHeight: 40,
+            padding: unreadNotifications > 0 ? "0 10px" : 0,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            gap: 6,
+            whiteSpace: "nowrap",
           }}
-          aria-label="Notifications"
+          aria-label={unreadNotifications > 0 ? `Notifications (${unreadNotifications} unread)` : "Notifications"}
         >
-          <Bell size={18} />
+          <Bell size={18} aria-hidden="true" />
           {unreadNotifications > 0 && (
             <span
+              className="tabular-nums"
               style={{
-                position: "absolute",
-                top: 4,
-                right: 4,
-                width: 7,
-                height: 7,
-                borderRadius: "50%",
                 background: C.accent,
+                color: C.textOnBrand,
+                borderRadius: "var(--radius-sm)",
+                padding: "1px 6px",
+                fontSize: 12,
+                fontWeight: 700,
               }}
-            />
+            >
+              {unreadNotifications}
+            </span>
           )}
         </button>
 
         <button
+          type="button"
+          className="uc-topbar-icon-btn"
           onClick={() => onNavigate("messages")}
           style={{
             background: C.base,
             border: `1px solid ${C.border}`,
-            borderRadius: 6,
+            borderRadius: "var(--radius-sm)",
             color: C.txS,
             cursor: "pointer",
-            position: "relative",
             minWidth: 40,
             minHeight: 40,
+            padding: unreadMessages > 0 ? "0 10px" : 0,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            gap: 6,
+            whiteSpace: "nowrap",
           }}
-          aria-label="Messages"
+          aria-label={unreadMessages > 0 ? `Messages (${unreadMessages} unread)` : "Messages"}
         >
-          <MessageSquare size={18} />
+          <MessageSquare size={18} aria-hidden="true" />
           {unreadMessages > 0 && (
             <span
+              className="tabular-nums"
               style={{
-                position: "absolute",
-                top: 4,
-                right: 4,
-                width: 7,
-                height: 7,
-                borderRadius: "50%",
                 background: C.accent,
+                color: C.textOnBrand,
+                borderRadius: "var(--radius-sm)",
+                padding: "1px 6px",
+                fontSize: 12,
+                fontWeight: 700,
               }}
-            />
+            >
+              {unreadMessages}
+            </span>
           )}
         </button>
 
         <button
+          type="button"
+          aria-label={`Profile: ${user.name}`}
           onClick={() => onNavigate("profile")}
           style={{
             display: "flex",
@@ -425,13 +467,14 @@ function TopBar({
             border: "none",
             cursor: "pointer",
             padding: "4px 6px",
-            borderRadius: 6,
+            borderRadius: "var(--radius-sm)",
+            whiteSpace: "nowrap",
           }}
         >
           <Avatar name={user.name} size={32} />
-          <div style={{ textAlign: "left" }}>
+          <div className="uc-topbar-user-text" style={{ textAlign: "left" }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: C.tx, margin: 0 }}>{user.name}</p>
-            <p style={{ fontSize: 11, color: C.txM, margin: 0 }}>
+            <p className={user.username ? "code-id" : undefined} style={{ fontSize: 12, color: C.txM, margin: 0 }}>
               {user.username ? `@${user.username}` : user.department || user.role}
             </p>
           </div>
@@ -466,12 +509,16 @@ export function AppShell({
   const [legalModal, setLegalModal] = useState<"privacy" | "terms" | null>(null);
 
   return (
-    <div style={{ display: "flex", height: "100vh", overflow: "hidden", background: C.base }}>
+    <div style={{ display: "flex", height: "100svh", overflow: "hidden", background: C.base }}>
+      <a href="#main-content" className="skip-link visually-hidden">
+        Skip to main content
+      </a>
       <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
       {mobileOpen && (
         <div
+          aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.35)", zIndex: 80 }}
+          style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", zIndex: 80 }}
         />
       )}
       <Sidebar
@@ -495,7 +542,9 @@ export function AppShell({
           theme={theme}
           onToggleTheme={onToggleTheme}
         />
-        <main style={{ flex: 1, overflowY: "auto", background: C.base }}>{children}</main>
+        <main id="main-content" tabIndex={-1} style={{ flex: 1, overflowY: "auto", overflowX: "clip", background: C.base }}>
+          {children}
+        </main>
       </div>
     </div>
   );

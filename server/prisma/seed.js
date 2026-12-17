@@ -279,6 +279,17 @@ async function main() {
         submittedById: u0555.id
       },
       {
+        title: 'IEEE Embedded Systems & Robotics Showcase',
+        societyName: 'IEEE Student Branch',
+        type: 'event',
+        description: 'Live microcontroller, PCB prototyping, and autonomous rover demonstrations led by senior engineering teams.',
+        eventTimings: 'Tuesday, Dec 23, 11:00 AM - 2:00 PM',
+        venue: 'EE Block Courtyard',
+        proofNote: 'Approved IEEE Branch Demo Permit #IEEE-26-08',
+        status: 'published',
+        submittedById: u0651.id
+      },
+      {
         title: 'AI Research & Vision Lab Open House',
         societyName: 'AI & Robotics Society',
         type: 'event',
